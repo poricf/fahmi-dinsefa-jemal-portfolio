@@ -38,7 +38,12 @@ export const AMAPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to submit AMA question:', err);
       setStatus('error');
-      setErrorMessage('Something went wrong sending your question. Please try again.');
+      const msg = err instanceof Error ? err.message : '';
+      setErrorMessage(
+        /activat/i.test(msg)
+          ? "The question box isn't switched on yet. Please try again a bit later."
+          : 'Something went wrong sending your question. Please try again.'
+      );
     }
   };
 

@@ -4,7 +4,8 @@
 // address; questions are delivered once that link is clicked.
 const AMA_INBOX = 'fahmidinsefa@gmail.com';
 const ENDPOINT = `https://formsubmit.co/ajax/${AMA_INBOX}`;
-const TIMEOUT_MS = 15000;
+// FormSubmit can be slow to answer (over a minute has been seen), so wait generously
+const TIMEOUT_MS = 90000;
 
 export const AMA_QUESTION_MAX_LENGTH = 500;
 
