@@ -4,7 +4,7 @@ import { ExperienceItem, ProjectItem, SkillCategory, AchievementItem, BlogPost, 
 export const experiences: ExperienceItem[] = [
   {
     company: "Robotic Games Inc. (Funded by Founders)",
-    link: "https://www.roboticgames.inc", 
+    link: "",
     location: "San Francisco, California, United States · Remote",
     roles: [
       {
@@ -187,56 +187,29 @@ export const educationHistory: EducationItem[] = [
 // --- MAIN PROJECTS (The Cool Stuff) ---
 export const projects: ProjectItem[] = [
   {
-    title: "ExitPrep",
-    subtitle: "Full-stack Exam Prep Platform",
-    category: "Web",
+    title: "CyberTraceScan",
+    subtitle: "AI Vulnerability Scanner",
+    category: "AI",
     featured: true,
-    description: "Full-stack exam prep platform. Secure login, timed practice exams, study content by course/chapter, progress tracking, admin tools. Documented REST API, web app, mobile app (React Native), scalable Rust backend in production. Solo built end-to-end.",
-    tech: ["Rust", "React Native", "TypeScript", "REST API", "PostgreSQL"],
-    link: "https://exitprep.cloud"
+    description: "AI-orchestrated vulnerability scanning for the modern web. It discovers a site's subdomains and fingerprints its technologies, checks security headers, TLS and exposed files, and probes for XSS inside a real browser. LLM-powered agents then act as virtual pentesters, exploring business logic that rule-based tools miss. Every finding comes with a plain-English explanation, fix instructions and a PDF report.",
+    tech: ["AI Agents", "LLMs", "Web Security", "Automation"],
+    link: "https://cybertracescan.com"
   },
   {
-    title: "Nalack",
-    subtitle: "Loyalty E-Commerce Platform",
-    category: "Web",
-    featured: true,
-    description: "Loyalty-driven e-commerce platform. Browse fashion products, place orders, verify payments, loyalty wallet with points, membership tiers, and rewards. Full-stack development.",
-    tech: ["TypeScript", "React", "Node.js", "Payment Integration"],
-    link: "https://nalack.com"
-  },
-  {
-    title: "Unix Shell Implementation",
-    subtitle: "Systems",
+    title: "AxumPress",
+    subtitle: "Rust Static Site Generator",
     category: "System",
-    description: "A custom UNIX shell implemented in C. Engineered to seamlessly process and interface with pipes, process fork/exec workflows, and system signals.",
-    tech: ["C", "Linux API", "Systems"],
-    repo: "https://github.com/Samuel-K95/simple_shell"
-  },
-  {
-    title: "QuizMe-AI",
-    subtitle: "Generative EdTech (2023)",
-    category: "Web",
     featured: true,
-    description: "A hackathon project that generates contextual quizzes from PDFs utilizing RAG architecture to ensure accurate and relevant questions. Built under a strict timeline as a maiden Generative AI product.",
-    tech: ["Django", "LangChain", "RAG", "Telegram Bot"],
-    repo: "https://github.com/AbdulwahidHusein/A2SVGenerativeAi"
-  }
-];
-
-// --- LOGS (Small / Unfinished / Experiments) ---
-export const projectLogs: ProjectItem[] = [
-  {
-    title: "E-Commerce Mobile App",
-    subtitle: "Flutter Application",
-    category: "Mobile",
-    description: "Comprehensive e-commerce application engineered with Flutter, integrating Clean Architecture principles and the BLoC pattern for robust state management and code organization.",
-    tech: ["Flutter", "Dart", "BLoC"],
-    repo: "https://github.com/poricf/2024-internship-mobile-tasks/tree/main/on-boarding/ecommerce"
+    description: "A command-line-first static site generator for portfolios and blogs. An interactive setup wizard writes the site's configuration, type-safe Askama templates compile it to static HTML, and an Axum server gives a live preview. The output deploys to any static host.",
+    tech: ["Rust", "Axum", "Askama", "CLI"],
+    repo: "https://github.com/poricf/AxumPress",
+    writeup: "/blog/learning-rust-part-21"
   },
   {
     title: "Tsere Musna",
     subtitle: "Blockchain Anti-Corruption",
     category: "Blockchain",
+    featured: true,
     description: "A blockchain-based transparent fund-tracking system leveraging smart contracts to ensure immutability and prevent corruption in municipal spending mechanisms.",
     tech: ["Solidity", "Smart Contracts", "Web3"],
   },
@@ -244,89 +217,15 @@ export const projectLogs: ProjectItem[] = [
     title: "Career Pilot",
     subtitle: "AI Career Guidance",
     category: "AI",
+    featured: true,
     description: "An AI-powered system aimed at career guidance mapping. Developed the core backend utilizing machine learning matching algorithms to align user traits with viable career paths.",
     tech: ["FastAPI", "Python", "Scikit-Learn", "Next.js"],
     repo: "https://github.com/poricf/CareerPilot-360"
-  },
-  {
-    title: "8-bit Processor Design",
-    subtitle: "Hardware Simulation",
-    category: "System",
-    description: "Designed a working 8-bit processor in Logisim. It has a Control Unit, ALU, and can run basic assembly.",
-    tech: ["Logisim", "Digital Logic", "Assembly"],
-    repo: "https://github.com/poricf/alx-system_engineering-devops"
-  },
-  {
-    title: "AI Video Editor",
-    subtitle: "Content Automation",
-    category: "AI",
-    description: "A tool to edit videos automatically. It handles boring stuff like cutting silent parts and making thumbnails.",
-    tech: ["Python", "AI", "Video Processing"],
-    repo: "https://github.com/Samuel-K95/simple_shell"
-  },
-  {
-    title: "Rapid Jobs",
-    subtitle: "Gig Economy Platform",
-    category: "Web",
-    description: "A platform connecting workers with gigs. Built during a hackathon to help with local employment.",
-    tech: ["React", "Node.js", "MongoDB"],
-  },
-  {
-    title: "ASTU Event Management",
-    subtitle: "University System",
-    category: "Web",
-    description: "A system for the Student Union to manage events and stop schedule conflicts.",
-    tech: ["Java", "Servlet", "JSP"],
-    repo: "https://github.com/poricf/Astu_StudentClubs-Event-Management-System"
-  },
-  {
-    title: "LearnHive",
-    subtitle: "Resource Sharing",
-    category: "Web",
-    description: "An app for students to share and rate learning resources.",
-    tech: ["Web Development", "Resource Management"],
-    repo: "https://github.com/poricf/LearnHive-A-Simple-Learning-Resource-Hub"
-  },
-  {
-    title: "High School Management",
-    subtitle: "School Administration",
-    category: "Web",
-    description: "A system to manage students and teachers, built with Node.js.",
-    tech: ["Node.js", "EJS", "MVC"],
-    repo: "https://github.com/neba378/HighschoolManagement"
-  },
-  {
-    title: "QuizMe-AI Mobile",
-    subtitle: "Cross-platform App",
-    category: "Mobile",
-    description: "The mobile version of our quiz generator. It works offline and has notifications.",
-    tech: ["Flutter", "Dart", "AI Integration"],
-    repo: "https://github.com/AbdulwahidHusein/A2SVGenerativeAi"
-  },
-  {
-    title: "Tic Tac Toe (8086)",
-    subtitle: "Assembly Game",
-    category: "System",
-    description: "Tic Tac Toe written in Assembly 8086. It was a fun way to learn low-level hardware interaction.",
-    tech: ["Assembly", "8086", "Microprocessor"],
-    repo: "https://github.com/sanoy-si/Tic-Tac-Toe"
-  },
-  {
-    title: "BMI Calculator",
-    subtitle: "Android Utility",
-    category: "Mobile",
-    description: "Simple BMI Calculator I made while learning Kotlin.",
-    tech: ["Kotlin", "Android"],
-    repo: "https://github.com/poricf/Android-Mobile-app-mini-projects"
-  },
-  {
-    title: "Codeforces Daily Bot",
-    subtitle: "Telegram Automation",
-    category: "AI",
-    description: "A bot that finds Codeforces problems for me to solve based on my rating.",
-    tech: ["Python", "Telegram API", "Codeforces API"],
   }
 ];
+
+// Smaller pieces of work. Empty for now.
+export const projectLogs: ProjectItem[] = [];
 
 // --- ACHIEVEMENTS ---
 export const achievements: AchievementItem[] = [
@@ -336,7 +235,7 @@ export const achievements: AchievementItem[] = [
     date: "2024",
     category: "Award",
     description: "Recognized for leading the education team and helping students succeed.",
-    link: "https://linkedin.com/in/fahmi-dinsefa"
+    link: "https://linkedin.com/in/porcif"
   },
   {
     title: "4th Place - National CP Contest",
@@ -344,7 +243,7 @@ export const achievements: AchievementItem[] = [
     date: "2024",
     category: "Competition",
     description: "Got 4th place in the nationwide competitive programming contest.",
-    link: "https://linkedin.com/in/fahmi-dinsefa"
+    link: "https://linkedin.com/in/porcif"
   },
   {
     title: "ACPC Finalist",
@@ -384,20 +283,13 @@ export const blogPosts: BlogPost[] = [
     id: "discord-migration-thoughts",
     title: "Case Study: My Thoughts on Discord's Switch",
     category: "System Design",
-    date: "Feb 24, 2025",
-    readTime: "3 min",
+    date: "Jul 24, 2025",
+    readTime: "12 min",
     likes: 124,
     tags: ["Systems", "Go", "Rust"],
-    summary: "Why Discord replaced Go with Rust. My analysis of their latency spikes and why the Garbage Collector was the villain.",
-    content: `# Thoughts on the Discord Migration
-    
-(This post is a work in progress. I'm currently compiling my notes on the Read States service architecture.)
-
-In the meantime, the core takeaway is: **Garbage Collection is not free.**
-
-When you operate at Discord's scale, "stop-the-world" GC pauses go from being a microsecond annoyance to a massive user experience degrader. Rust's ownership model solves this by removing the GC entirely, not by manual memory management, but by compile-time analysis.
-
-Full analysis coming soon.`
+    summary: "Discord hit the limits of Go's garbage collector scaling a core service. The real story of why they rewrote it in Rust, what they tried first, and why the switch was more than hype.",
+    // Full text lives in content/blog/discord-migration-thoughts.md (loaded by BlogSection)
+    content: "",
   },
   {
     id: "learning-rust-part-2",
@@ -406,6 +298,7 @@ Full analysis coming soon.`
     date: "Feb 28, 2025",
     readTime: "8 min",
     likes: 45,
+    nextPost: { id: "learning-rust-part-3", title: "Learning Rust: Part 3 - Structs, Enums & Pattern Matching" },
     prevPost: { id: "learning-rust-part-1", title: "Learning Rust: Part 1 - Syntax & The Hit" },
     tags: ["Rust", "Ownership", "Memory"],
     summary: "Variables in Rust aren't just buckets for data; they are contracts. Understanding the Stack, the Heap, and why the compiler screams at you.",
@@ -569,11 +462,11 @@ This is just the tip of the iceberg. In **Part 2**, we will tackle the beast its
 export const skillCategories: SkillCategory[] = [
   {
     title: "Languages",
-    skills: ["Python", "C/C++", "Java", "Dart", "TypeScript"]
+    skills: ["Python", "Rust", "Go", "C/C++", "Java", "Dart", "TypeScript"]
   },
   {
     title: "Backend & Systems",
-    skills: ["FastAPI", "Django", "PostgreSQL", "Redis", "Docker", "Linux", "Systems Design"]
+    skills: ["FastAPI", "Django", "Axum", "Tokio", "Gin", "gRPC", "PostgreSQL", "Redis", "Docker", "Linux", "Systems Design"]
   },
   {
     title: "AI & Data",

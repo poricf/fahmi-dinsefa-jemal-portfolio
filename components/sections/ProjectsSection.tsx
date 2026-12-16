@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
+import { Link } from 'wouter';
 import { projects, projectLogs } from '../../data';
-import { ArrowUpRight, Github, Terminal, Database, Lock, Unlock } from 'lucide-react';
+import { ArrowUpRight, Github, Terminal, Database, Lock, Unlock, BookOpen } from 'lucide-react';
 
 export const ProjectsSection: React.FC = () => {
   const [filter, setFilter] = useState<string>('All');
   const [showLogs, setShowLogs] = useState<boolean>(false);
-  const categories = ['All', 'System', 'Web', 'Mobile'];
+  // Tabs come from the projects themselves, so every project is reachable
+  const categories = ['All', ...Array.from(new Set(projects.map((p) => p.category).filter(Boolean) as string[]))];
 
   const filteredProjects = filter === 'All' 
     ? projects 
@@ -47,17 +49,28 @@ export const ProjectsSection: React.FC = () => {
                     <Terminal size={14} className="text-signal"/>
                     <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">{project.category}</span>
                  </div>
-                 <div className="flex gap-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    {project.repo && <a href={project.repo} className="text-zinc-400 hover:text-white"><Github size={16}/></a>}
-                    {project.link && <a href={project.link} className="text-zinc-400 hover:text-white"><ArrowUpRight size={16}/></a>}
+                 <div className="flex gap-3 text-zinc-500">
+                    {project.repo && <a href={project.repo} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`} className="hover:text-white transition-colors"><Github size={16}/></a>}
+                    {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title}`} className="hover:text-white transition-colors"><ArrowUpRight size={16}/></a>}
                  </div>
               </div>
               
-              <h3 className="text-xl text-zinc-100 font-medium mb-2">{project.title}</h3>
+              <h3 className="text-xl text-zinc-100 font-medium mb-2">
+                {project.link || project.repo ? (
+                  <a href={project.link || project.repo} target="_blank" rel="noopener noreferrer" className="hover:text-signal transition-colors">
+                    {project.title}
+                  </a>
+                ) : project.title}
+              </h3>
               <p className="text-xs text-zinc-500 font-mono mb-3">{project.subtitle}</p>
               <p className="text-sm text-zinc-400 font-light leading-relaxed mb-4">
                 {project.description}
               </p>
+              {project.writeup && (
+                <Link href={project.writeup} className="inline-flex items-center gap-2 mb-4 font-mono text-xs text-signal hover:text-white transition-colors">
+                  <BookOpen size={12} /> Read the build log
+                </Link>
+              )}
             </div>
 
             <div className="flex flex-wrap gap-x-3 gap-y-2 mt-auto pt-4 border-t border-zinc-800/50">
@@ -71,8 +84,8 @@ export const ProjectsSection: React.FC = () => {
         ))}
       </div>
 
-      {/* OTHER PROJECTS TOGGLE */}
-      <div className="border-t border-dashed border-zinc-800 pt-8 pb-8">
+      {/* OTHER PROJECTS TOGGLE, only when there are any */}
+      {projectLogs.length > 0 && <div className="border-t border-dashed border-zinc-800 pt-8 pb-8">
         <button 
           onClick={() => setShowLogs(!showLogs)}
           className="w-full flex items-center justify-center gap-2 py-4 text-xs font-mono text-zinc-600 hover:text-signal transition-colors hover:bg-void-surface/50 border border-transparent hover:border-zinc-800"
@@ -80,10 +93,10 @@ export const ProjectsSection: React.FC = () => {
           {showLogs ? <Unlock size={14} /> : <Lock size={14} />}
           <span>{showLogs ? "Hide Experiments & Other Work" : "View Experiments & Other Work"}</span>
         </button>
-      </div>
+      </div>}
 
       {/* HIDDEN PROJECTS SECTION */}
-      {showLogs && (
+      {showLogs && projectLogs.length > 0 && (
         <div className="animate-in slide-in-from-top-4 fade-in duration-500">
            <div className="flex items-center gap-2 mb-6 opacity-50">
              <Database size={14} className="text-signal" />
@@ -95,7 +108,7 @@ export const ProjectsSection: React.FC = () => {
                 <div key={idx} className="bg-void border border-zinc-900 p-4 opacity-75 hover:opacity-100 transition-opacity">
                    <div className="flex justify-between items-start mb-2">
                       <h4 className="text-sm font-mono text-zinc-300">{log.title}</h4>
-                      {log.repo && <a href={log.repo} className="text-zinc-600 hover:text-white"><Github size={12}/></a>}
+                      {log.repo && <a href={log.repo} target="_blank" rel="noopener noreferrer" className="text-zinc-600 hover:text-white"><Github size={12}/></a>}
                    </div>
                    <p className="text-[11px] text-zinc-500 leading-normal mb-3">{log.description}</p>
                    <div className="flex flex-wrap gap-1">

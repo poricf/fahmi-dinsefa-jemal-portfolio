@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, EyeOff } from 'lucide-react';
-import { submitAmaQuestion, AMA_QUESTION_MAX_LENGTH } from '../../firebase';
+import { submitAmaQuestion, AMA_QUESTION_MAX_LENGTH } from '../../ama';
+import { PageShell } from './PageShell';
+import { useSeo, SITE_NAME } from '../../seo';
 
 const COOLDOWN_KEY = 'ama_last_submitted_at';
 const COOLDOWN_MS = 30_000;
@@ -9,6 +11,12 @@ export const AMAPage: React.FC = () => {
   const [question, setQuestion] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'sent' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+
+  useSeo({
+    title: `Ask Me Anything — ${SITE_NAME}`,
+    description: 'Ask Fahmi Dinsefa anything, anonymously: engineering, Rust, competitive programming, careers.',
+    path: '/ama',
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,12 +38,18 @@ export const AMAPage: React.FC = () => {
     } catch (err) {
       console.error('Failed to submit AMA question:', err);
       setStatus('error');
-      setErrorMessage('Something went wrong sending your question. Please try again.');
+      const msg = err instanceof Error ? err.message : '';
+      setErrorMessage(
+        /activat/i.test(msg)
+          ? "The question box isn't switched on yet. Please try again a bit later."
+          : 'Something went wrong sending your question. Please try again.'
+      );
     }
   };
 
   return (
-    <div className="max-w-xl mx-auto px-6 py-24 md:py-32 min-h-screen flex flex-col justify-center">
+    <PageShell>
+    <div className="max-w-xl mx-auto px-6 py-24 md:py-32 min-h-[calc(100vh-8rem)] flex flex-col justify-center">
       <div className="mb-10">
         <div className="mb-6 flex items-center gap-4 opacity-50">
           <div className="h-px bg-zinc-800 w-16"></div>
@@ -103,5 +117,6 @@ export const AMAPage: React.FC = () => {
         </form>
       )}
     </div>
+    </PageShell>
   );
 };

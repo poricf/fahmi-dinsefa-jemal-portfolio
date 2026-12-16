@@ -4,7 +4,6 @@ import { Mail, Linkedin, Github, Twitter, Send } from 'lucide-react';
 export const IntroSection: React.FC = () => {
   const points = [
     <>Led engineering on a production parental-control platform and shipped <span className="text-signal">Doom Blocker</span>, a real-time browser-based content filter.</>,
-    <>Solo-built <span className="text-signal">ExitPrep</span> end to end — Rust backend, REST API, web app, and a React Native mobile app, all in production.</>,
     <><span className="text-signal">ACPC Finalist</span>, top 5 in Ethiopia for competitive programming.</>,
     <>Spent two years teaching data structures & algorithms to 60+ students at A2SV. Explaining something well is the best way to know you actually understand it.</>,
   ];
