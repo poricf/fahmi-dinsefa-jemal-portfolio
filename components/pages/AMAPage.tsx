@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Send, CheckCircle2, EyeOff } from 'lucide-react';
-import { submitAmaQuestion, AMA_QUESTION_MAX_LENGTH } from '../../firebase';
+import { submitAmaQuestion, AMA_QUESTION_MAX_LENGTH } from '../../ama';
 
 const COOLDOWN_KEY = 'ama_last_submitted_at';
 const COOLDOWN_MS = 30_000;

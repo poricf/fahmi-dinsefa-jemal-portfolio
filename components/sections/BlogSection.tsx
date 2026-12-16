@@ -1,10 +1,36 @@
 import React, { useState, useEffect } from 'react';
-import { getFirestoreBlogs, getLocalBlogs } from '../../firebase';
+import { blogPosts } from '../../data';
+import { rustSeriesPosts } from '../../rustSeries';
 import { BlogPost } from '../../types';
 import { ArrowLeft, BookOpen, Search, X, Clock, Calendar, Hash, ChevronRight, AlignLeft, Terminal, Heart } from 'lucide-react';
 
+// Posts are bundled with the site (data.ts + content/blog/*.md): no database
+const parseBlogDate = (date: string) => Date.parse(date) || 0;
+const sortedPosts: BlogPost[] = [...rustSeriesPosts, ...blogPosts].sort((a, b) => parseBlogDate(b.date) - parseBlogDate(a.date));
+
 // --- Utility: Generate ID from text ---
 const generateId = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
+// --- Inline markdown: escape HTML first, then apply `code`, **bold**, [links](url) ---
+const inlineFormat = (text: string): string => {
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  // Pull code spans out first so ** or [] inside them stay literal
+  const codeSpans: string[] = [];
+  const withoutCode = escaped.replace(/`([^`]+)`/g, (_, code) => {
+    codeSpans.push(code);
+    return `\u0000${codeSpans.length - 1}\u0000`;
+  });
+  return withoutCode
+    .replace(/\*\*(.+?)\*\*/g, '<strong class="text-signal font-semibold">$1</strong>')
+    .replace(/\[(.+?)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer" class="text-signal underline hover:text-white transition-colors">$1</a>')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) =>
+      `<code class="font-mono text-[0.85em] bg-zinc-800 text-signal px-1.5 py-0.5 rounded border border-zinc-700">${codeSpans[Number(i)]}</code>`
+    );
+};
 
 // --- Dracula Theme Colors ---
 const DRACULA = {
@@ -116,9 +142,7 @@ const MarkdownRenderer: React.FC<{ content: string }> = ({ content }) => {
               return (
                 <div key={`${index}-${lineIndex}`} className="flex items-start gap-3 ml-4 mb-2">
                   <span className="text-signal mt-2.5 w-1.5 h-1.5 rounded-full bg-signal shrink-0"></span>
-                  <p dangerouslySetInnerHTML={{ 
-                      __html: text.replace(/\*\*(.*?)\*\*/g, '<strong class="text-signal font-semibold">$1</strong>') 
-                  }} />
+                  <p dangerouslySetInnerHTML={{ __html: inlineFormat(text) }} />
                 </div>
               );
            }
@@ -128,28 +152,20 @@ const MarkdownRenderer: React.FC<{ content: string }> = ({ content }) => {
                return (
                   <div key={`${index}-${lineIndex}`} className="flex items-start gap-3 ml-4 mb-2">
                      <span className="font-mono text-signal text-sm mt-1">{trimmed.split('.')[0]}.</span>
-                     <p dangerouslySetInnerHTML={{
-                         __html: trimmed.replace(/^\d+\.\s/, '').replace(/\*\*(.*?)\*\*/g, '<strong class="text-signal font-semibold">$1</strong>')
-                     }} />
+                     <p dangerouslySetInnerHTML={{ __html: inlineFormat(trimmed.replace(/^\d+\.\s/, '')) }} />
                   </div>
                )
            }
 
            if (line.startsWith('> ')) {
              return (
-                 <blockquote key={`${index}-${lineIndex}`} className="border-l-4 border-signal pl-4 py-2 my-6 italic text-zinc-400 bg-zinc-900/30 rounded-r-lg">
-                     {line.replace('> ', '')}
-                 </blockquote>
+                 <blockquote key={`${index}-${lineIndex}`} className="border-l-4 border-signal pl-4 py-2 my-6 italic text-zinc-400 bg-zinc-900/30 rounded-r-lg"
+                     dangerouslySetInnerHTML={{ __html: inlineFormat(line.replace('> ', '')) }} />
              )
            }
 
            return (
-             <p key={`${index}-${lineIndex}`} className="mb-4" dangerouslySetInnerHTML={{
-                __html: line
-                  .replace(/\*\*(.*?)\*\*/g, '<strong class="text-signal font-semibold">$1</strong>')
-                  .replace(/`(.*?)`/g, '<code class="font-mono text-xs bg-zinc-800 text-signal px-1.5 py-0.5 rounded border border-zinc-700">$1</code>')
-                  .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" class="text-signal underline hover:text-white transition-colors">$1</a>')
-             }} />
+             <p key={`${index}-${lineIndex}`} className="mb-4" dangerouslySetInnerHTML={{ __html: inlineFormat(line) }} />
            );
         });
       })}
@@ -360,36 +376,11 @@ const SinglePostTemplate: React.FC<SinglePostTemplateProps> = ({ post, onClose, 
 
 // --- MAIN BLOG SECTION ---
 export const BlogSection: React.FC = () => {
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const posts = sortedPosts;
   const [selectedPost, setSelectedPost] = useState<BlogPost | null>(null);
   const [filter, setFilter] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   
-  useEffect(() => {
-    let active = true;
-    const loadPosts = async () => {
-      setLoading(true);
-      try {
-        const data = await getFirestoreBlogs();
-        if (active) {
-          setPosts(data);
-          setLoading(false);
-        }
-      } catch (err) {
-        console.warn('Error fetching blogs from Firestore, falling back to local cache:', err);
-        if (active) {
-          const cachedBlogs = getLocalBlogs();
-          setPosts(cachedBlogs);
-          setLoading(false);
-        }
-      }
-    };
-    loadPosts();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const categories = ['All', 'System Design', 'CP', 'Mentorship', 'Life', 'Rust'];
   
@@ -413,15 +404,6 @@ export const BlogSection: React.FC = () => {
             onClose={() => setSelectedPost(null)}
             onNavigate={handleNavigate}
         />
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="max-w-4xl py-12 flex flex-col items-center justify-center gap-4 text-zinc-500">
-        <div className="w-8 h-8 rounded-full border-2 border-zinc-700 border-t-signal animate-spin"></div>
-        <p className="font-mono text-xs">Querying Firestore index...</p>
-      </div>
     );
   }
 

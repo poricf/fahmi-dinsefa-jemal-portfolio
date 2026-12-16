@@ -213,12 +213,15 @@ function App() {
               // ama.fahmidinsefa.com serves the AMA form at its root
               <Route component={AMAPage} />
             ) : (
-              <>
-                <Route path="/blog" component={BlogPage} />
-                <Route path="/" component={HomePage} />
-                {/* Catch-all */}
-                <Route component={HomePage} />
-              </>
+              // an array, not a fragment: wouter's Switch only looks inside
+              // fragments that sit in an array, so a lone fragment rendered
+              // every route at once (the home page twice)
+              [
+                <Route key="blog" path="/blog" component={BlogPage} />,
+                <Route key="home" path="/" component={HomePage} />,
+                // catch-all
+                <Route key="any" component={HomePage} />,
+              ]
             )}
           </Switch>
         </main>

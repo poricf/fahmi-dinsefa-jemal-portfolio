@@ -46,11 +46,16 @@ export const AIChat: React.FC = () => {
         body: JSON.stringify({ messages: nextMessages }),
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
+        // 429 (busy) carries a message worth showing; anything else is a generic failure
+        if (response.status === 429 && data.error) {
+          setMessages(prev => [...prev, { role: 'model', text: data.error }]);
+          return;
+        }
         throw new Error(`Chat API responded with ${response.status}`);
       }
 
-      const data = await response.json();
       const text: string | undefined = data.text;
       if (text) {
           setMessages(prev => [...prev, { role: 'model', text }]);

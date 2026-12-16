@@ -11,8 +11,6 @@
   },
   "dependencies": {
     "express": "^5.2.1",
-    "firebase": "^12.15.0",
-    "firebase-admin": "^14.1.0",
     "lucide-react": "^0.562.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
@@ -20,10 +18,11 @@
     "wouter": "^3.9.0"
   },
   "devDependencies": {
-    "@firebase/eslint-plugin-security-rules": "^0.0.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/express": "^5.0.6",
     "@types/node": "^22.14.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.0.0",
     "esbuild": "^0.28.1",
     "eslint": "^10.6.0",

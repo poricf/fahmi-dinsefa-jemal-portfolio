@@ -71,8 +71,8 @@ export const ProjectsSection: React.FC = () => {
         ))}
       </div>
 
-      {/* OTHER PROJECTS TOGGLE */}
-      <div className="border-t border-dashed border-zinc-800 pt-8 pb-8">
+      {/* OTHER PROJECTS TOGGLE, only when there are any */}
+      {projectLogs.length > 0 && <div className="border-t border-dashed border-zinc-800 pt-8 pb-8">
         <button 
           onClick={() => setShowLogs(!showLogs)}
           className="w-full flex items-center justify-center gap-2 py-4 text-xs font-mono text-zinc-600 hover:text-signal transition-colors hover:bg-void-surface/50 border border-transparent hover:border-zinc-800"
@@ -80,10 +80,10 @@ export const ProjectsSection: React.FC = () => {
           {showLogs ? <Unlock size={14} /> : <Lock size={14} />}
           <span>{showLogs ? "Hide Experiments & Other Work" : "View Experiments & Other Work"}</span>
         </button>
-      </div>
+      </div>}
 
       {/* HIDDEN PROJECTS SECTION */}
-      {showLogs && (
+      {showLogs && projectLogs.length > 0 && (
         <div className="animate-in slide-in-from-top-4 fade-in duration-500">
            <div className="flex items-center gap-2 mb-6 opacity-50">
              <Database size={14} className="text-signal" />
