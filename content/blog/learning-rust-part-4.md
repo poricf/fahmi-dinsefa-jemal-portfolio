@@ -1,3 +1,9 @@
+---
+title: Learning Rust: Part 4 - Errors Without Exceptions
+summary: No try/catch. Rust puts failure in the return type with Result, and the ? operator keeps it readable.
+tags: Rust, Error Handling, Result
+---
+
 I have written a lot of Python. In Python, errors are **exceptions**: anything can throw, anywhere, and you find out at runtime. A function's signature tells you nothing about how it can fail.
 
 Rust has no exceptions. Coming from Python, that sounded insane to me. After this week, I think it's one of the best decisions in the language.

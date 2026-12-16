@@ -1,154 +1,158 @@
-Almost a year and nine parts of reading, exercises and compiler errors. At some point you have to stop doing exercises and **build something**. For me, that something became **AxumPress**: a command-line static site generator for portfolios and blogs.
+---
+title: Learning Rust: Part 10 - Closures & Iterators
+summary: The week Rust started feeling like Python: closures, lazy iterator chains, and why they compile to a plain loop.
+tags: Rust, Closures, Iterators
+---
 
-This last part isn't a deep dive into one feature. It's about what it was like to put all the pieces together.
+After lifetimes, I needed something that felt good. This week was closures and iterators, and it was the first time Rust felt **expressive** to me, almost like writing Python, but with C++ speed.
 
-# Cargo: The Tool I Took for Granted
+# Closures: Functions That Remember
 
-I barely mentioned Cargo in this series because it **just works**. Coming from C++ (CMake, linker errors, "which compiler flags?"), that's a big deal.
+A closure is an anonymous function that can capture variables from around it.
 
 ```rust
-// Cargo.toml lists dependencies; Cargo downloads and builds them.
-//
-// cargo new axumpress    -> creates the project
-// cargo run              -> builds and runs
-// cargo test             -> runs every test
-// cargo clippy           -> a linter that teaches you idiomatic Rust
-// cargo fmt              -> formats everything, no arguments about style
 fn main() {
-    println!("cargo makes this painless");
+    let tax_rate = 0.15;
+    let with_tax = |price: f64| price * (1.0 + tax_rate);
+
+    println!("{:.2}", with_tax(100.0)); // 115.00
 }
 ```
 
-`cargo clippy` deserves a special mention. It's like a mentor reading over your shoulder: "this `match` could be an `if let`", "this `clone()` isn't needed". I learned a lot of idiomatic Rust just by fixing its suggestions.
+`|price: f64|` is the parameter list. The closure **captures** `tax_rate` from the surrounding scope. Python lambdas and JS arrow functions do the same thing, so this part felt familiar.
 
-# Modules: Organising Real Code
+# But This Is Rust, So: Ownership
 
-A real project needs structure. Rust's module system was confusing for about a day, then it made sense: one file is one module, and everything is **private by default**.
+How a closure captures a variable matters. Rust picks the least powerful option that works, and the three options map to three traits:
+
+- **Fn**: borrows immutably. Can be called many times.
+- **FnMut**: borrows mutably. Can be called many times, and changes its environment.
+- **FnOnce**: takes ownership. Can be called only once.
 
 ```rust
-mod config {
-    pub struct SiteConfig {
-        pub title: String,
-        pub base_url: String,
-        drafts_dir: String, // private: only this module can see it
-    }
-
-    impl SiteConfig {
-        pub fn new(title: &str, base_url: &str) -> Self {
-            SiteConfig {
-                title: title.to_string(),
-                base_url: base_url.to_string(),
-                drafts_dir: String::from("drafts"),
-            }
-        }
-
-        pub fn drafts_dir(&self) -> &str {
-            &self.drafts_dir
-        }
-    }
-}
-
 fn main() {
-    let cfg = config::SiteConfig::new("My Blog", "https://example.com");
-    println!("{} at {} (drafts in {})", cfg.title, cfg.base_url, cfg.drafts_dir());
+    // Fn: only reads
+    let name = String::from("Fahmi");
+    let greet = || println!("Hi, {name}");
+    greet();
+    greet();
+
+    // FnMut: changes captured state
+    let mut count = 0;
+    let mut tick = || count += 1;
+    tick();
+    tick();
+    println!("count = {count}");
+
+    // FnOnce: moves the value out
+    let data = vec![1, 2, 3];
+    let consume = move || data;
+    let got = consume();
+    // consume(); // ERROR: closure already moved `data`
+    println!("{:?}", got);
 }
 ```
 
-Private by default means you're forced to think about your API. In Python, everything is public and `_underscore` is just a polite request.
+The `move` keyword forces a closure to take ownership of what it captures. That becomes essential later in the series, when closures get sent to other threads.
 
-# How the Earlier Parts Showed Up
+# Iterators: Lazy by Design
 
-Building AxumPress, I kept running into the things from this series:
-
-- **Enums + match (Part 3)**: the CLI commands, `init` (an interactive setup wizard that writes `config.toml`) and `serve` (build the site and preview it), are one enum, and `match` makes sure every command is handled.
-- **Result + ? (Part 4)**: reading `config.toml`, creating the `output/` directory, writing HTML. Almost every function returns `Result`, and `?` keeps it readable.
-- **String vs &str (Part 5)**: page content is owned by the page struct, and helper functions take `&str`.
-- **Traits (Part 6)**: Askama turns HTML templates into Rust structs that implement a `Template` trait. If a template uses a field the struct doesn't have, **it's a compile error**, not a broken page in production.
-- **Iterators (Part 8)**: turning config data into the lists a page renders, in one chain instead of nested loops.
-- **Concurrency (Part 9)**: the live preview runs on **Axum**, which runs on the Tokio async runtime. Its types have to be `Send`, and the compiler checks that.
-
-Full blog support (adding posts from the CLI) is still on the AxumPress roadmap, but this is the kind of code it needs, and it uses most of the series at once:
+Iterators in Rust are **lazy**: nothing happens until you consume them.
 
 ```rust
-#[derive(Debug, Clone)]
-struct Post {
-    title: String,
-    date: String, // "2026-01-22" sorts correctly as a string
-    draft: bool,
-}
-
-fn published(posts: &[Post]) -> Vec<&Post> {
-    let mut list: Vec<&Post> = posts.iter().filter(|p| !p.draft).collect();
-    list.sort_by(|a, b| b.date.cmp(&a.date)); // newest first
-    list
-}
-
 fn main() {
-    let posts = vec![
-        Post { title: String::from("Part 9"), date: String::from("2025-12-11"), draft: false },
-        Post { title: String::from("Part 10"), date: String::from("2026-01-22"), draft: false },
-        Post { title: String::from("Secret"), date: String::from("2026-02-01"), draft: true },
-    ];
+    let v = vec![1, 2, 3, 4, 5, 6];
 
-    for p in published(&posts) {
-        println!("{} ({})", p.title, p.date);
-    }
+    let evens_squared: Vec<i32> = v
+        .iter()
+        .filter(|&&x| x % 2 == 0)
+        .map(|&x| x * x)
+        .collect();
+
+    println!("{:?}", evens_squared); // [4, 16, 36]
 }
 ```
 
-Look at the return type, `Vec<&Post>`: it **borrows** the posts instead of copying them. Ten parts ago that line would have scared me. Now it's just the obvious choice.
+`.filter` and `.map` don't do any work by themselves. They build a pipeline. `.collect()` runs it and gathers the results into a `Vec`.
 
-# Tests Live Next to the Code
+(The `|&&x|` pattern looked like line noise to me at first. `iter()` yields `&i32`, and `filter` passes a reference to that, so you get `&&i32`. Destructuring with `&&x` gives you a plain `i32`.)
 
-Rust has testing built in. You put tests in the same file, and `cargo test` finds them:
+# iter, iter_mut, into_iter
+
+Ownership shows up again here, with three ways to iterate:
 
 ```rust
-fn slugify(title: &str) -> String {
-    title
-        .to_lowercase()
-        .chars()
-        .map(|c| if c.is_alphanumeric() { c } else { '-' })
-        .collect::<String>()
-        .split('-')
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join("-")
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn slugify_basic() {
-        assert_eq!(slugify("Learning Rust: Part 10"), "learning-rust-part-10");
-    }
-
-    #[test]
-    fn slugify_collapses_symbols() {
-        assert_eq!(slugify("  Hello -- World!! "), "hello-world");
-    }
-}
-
 fn main() {
-    println!("{}", slugify("Learning Rust: Part 10"));
+    let mut names = vec![String::from("ada"), String::from("linus")];
+
+    for n in names.iter() {          // &String: just look
+        println!("{n}");
+    }
+
+    for n in names.iter_mut() {      // &mut String: change in place
+        n.push('!');
+    }
+
+    for n in names.into_iter() {     // String: take ownership
+        println!("{n}");
+    }
+    // names is gone now: it was moved into the loop
 }
 ```
 
-# Looking Back at Part 0
+Once I saw these as "borrow", "borrow mutably" and "take ownership", they mapped straight onto Part 2.
 
-In Part 0 I wrote: "I've heard about weird concepts like the **Borrow Checker** and how many programmers complain about the compiler yelling at them. But that's exactly why I'm here."
+# Zero-Cost, Again
 
-Ten parts later, here's what I'd tell myself back then:
+I assumed all this chaining would be slower than a hand-written loop. It isn't. The compiler fuses the chain into a single loop, and the Rust Book shows benchmarks where iterator code is as fast as the manual version, sometimes faster, because bounds checks can be removed.
 
-1. **The compiler isn't yelling at you. It's reviewing your code.** Every error it showed me was a bug I would otherwise have shipped.
-2. **Ownership isn't one chapter.** It shows up in every topic: methods, strings, iterators, threads.
-3. **Read the error messages.** Rust's errors are the best I've seen. They often contain the fix.
-4. **Clone your way out at first.** Using `.clone()` to make it compile is fine while learning. Optimise once you understand why.
-5. **Build something.** I understood more in a week of AxumPress than in a month of exercises.
+Here's an example from my competitive programming habits: the sum of squares of the odd numbers up to n.
 
-# What's Next
+```rust
+fn main() {
+    let n: u64 = 1_000;
+    let total: u64 = (1..=n).filter(|x| x % 2 == 1).map(|x| x * x).sum();
+    println!("{total}");
+}
+```
 
-This is the end of the *Learning Rust* series, but not the end of my Rust journey. Next I want to go deeper into **async Rust** (how Tokio actually works), **unsafe** (what's really underneath `Vec` and `String`), and finally finish my full write-up of the Discord case study with what I know now.
+One line, readable, and it compiles down to a tight loop.
 
-Thanks for following along. If you're starting Rust yourself: it's hard, it's worth it, and the compiler is on your side.
+# Some Adapters I Use Constantly
+
+```rust
+fn main() {
+    let words = vec!["rust", "is", "fast", "and", "safe"];
+
+    // enumerate: index + value
+    for (i, w) in words.iter().enumerate() {
+        println!("{i}: {w}");
+    }
+
+    // zip: walk two iterators together
+    let lens: Vec<usize> = words.iter().map(|w| w.len()).collect();
+    for (w, l) in words.iter().zip(lens.iter()) {
+        println!("{w} has {l} letters");
+    }
+
+    // any / all / find / position
+    println!("{}", words.iter().any(|w| w.len() > 3));
+    println!("{:?}", words.iter().position(|&w| w == "fast"));
+
+    // fold: the general-purpose reducer
+    let sentence = words.iter().fold(String::new(), |acc, w| {
+        if acc.is_empty() { w.to_string() } else { acc + " " + w }
+    });
+    println!("{sentence}");
+}
+```
+
+# What I Took Away
+
+- **Closures** capture their environment, and **Fn / FnMut / FnOnce** describe how.
+- **move** makes a closure take ownership of what it captures.
+- **Iterators** are lazy chains that only run when consumed (`collect`, `sum`, `for`, ...).
+- **iter / iter_mut / into_iter** are ownership rules again.
+- Iterator chains compile down to loops as fast as the hand-written ones.
+
+In **Part 11**, I stop doing small exercises and put everything so far together in my first real program: a little command-line search tool.

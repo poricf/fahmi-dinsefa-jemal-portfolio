@@ -1,132 +1,126 @@
-Concurrency is where I've seen the scariest bugs. In my operating systems course we wrote C with pthreads, and a race condition could pass the tests ten times and fail on the eleventh.
+---
+title: Learning Rust: Part 9 - Lifetimes, Demystified
+summary: The 'a that made me close my laptop. Lifetimes don't make anything live longer: they describe how long a borrow is valid.
+tags: Rust, Lifetimes, Borrowing
+---
 
-Rust's claim is that the same ownership rules from Part 2 make most of these bugs **compile errors**. They call it "fearless concurrency". This week I tested that claim.
+Every Rust learner has a moment of dread when they see their first `'a`. For me it was a compiler error that said `missing lifetime specifier`, and I closed the laptop.
 
-# Spawning Threads
+This week I opened it again. Lifetimes turned out to be less scary than their reputation, once I understood what question they're answering.
+
+# The Question: How Long Is This Reference Valid?
+
+Part 2 was about **who owns** a value. Lifetimes are about **how long a borrow is allowed to live**. The goal is to make one bug impossible: the dangling reference.
 
 ```rust
-use std::thread;
-use std::time::Duration;
-
 fn main() {
-    let handle = thread::spawn(|| {
-        for i in 1..=3 {
-            println!("worker: {i}");
-            thread::sleep(Duration::from_millis(10));
-        }
-    });
-
-    println!("main: waiting");
-    handle.join().unwrap(); // wait for the worker to finish
-    println!("main: done");
+    let r;
+    {
+        let x = 5;
+        r = &x;
+        // x is dropped at the end of this block...
+    }
+    // println!("{r}"); // ERROR: `x` does not live long enough
 }
 ```
 
-Nothing surprising yet. The interesting part is what happens when a thread needs data from `main`.
+In C this compiles, and `r` points at stack memory that's already gone. Rust's borrow checker compares how long `r` is used with how long `x` exists, and refuses.
 
-# move Closures Come Back
+# When the Compiler Needs Your Help
+
+Most of the time, the compiler works out lifetimes on its own. It gets stuck when a function takes **several** references and returns one:
 
 ```rust
-use std::thread;
+// fn longest(a: &str, b: &str) -> &str { ... }
+// ERROR: missing lifetime specifier
+```
+
+The compiler doesn't know if the returned reference comes from `a` or `b`, so it can't check the caller. You have to tell it:
+
+```rust
+fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.len() > b.len() { a } else { b }
+}
 
 fn main() {
-    let v = vec![1, 2, 3];
-
-    // let handle = thread::spawn(|| println!("{:?}", v));
-    // ERROR: closure may outlive the current function, but it borrows `v`
-
-    let handle = thread::spawn(move || println!("{:?}", v));
-    handle.join().unwrap();
+    let s1 = String::from("borrow checker");
+    let result;
+    {
+        let s2 = String::from("lifetimes");
+        result = longest(&s1, &s2);
+        println!("Longest: {result}");
+    }
+    // println!("{result}"); // ERROR: s2 might be what result points to
 }
 ```
 
-The compiler can't know how long the thread will run, so a **borrowed** `v` might be freed while the thread still uses it. `move` (from Part 8) gives the thread **ownership**. Problem solved, at compile time.
+Here's the key insight that unlocked it for me: **`'a` doesn't make anything live longer.** It's not an instruction. It's a **description**: "the returned reference is valid for as long as both inputs are valid." The compiler uses that description to check every caller.
 
-# Message Passing: Channels
+# Elision: Why You Rarely Write Them
 
-One approach is to not share memory at all and send messages instead. The Go proverb is "Do not communicate by sharing memory; share memory by communicating." Rust has channels for that:
+I'd written dozens of functions that returned references without any `'a`. Why did those work? **Lifetime elision rules**. The compiler fills in the obvious cases:
+
+1. Every reference parameter gets its own lifetime.
+2. If there's exactly one input lifetime, the output gets it.
+3. If one of the inputs is `&self` or `&mut self`, the output gets `self`'s lifetime.
 
 ```rust
-use std::sync::mpsc;
-use std::thread;
+// You write this:
+fn first_word(s: &str) -> &str {
+    s.split_whitespace().next().unwrap_or("")
+}
+
+// The compiler reads it as this:
+// fn first_word<'a>(s: &'a str) -> &'a str
+```
+
+So you only write lifetimes when there's real ambiguity. That's much rarer than the memes suggest.
+
+# Structs That Borrow
+
+Back in Part 3, I made all my struct fields `String` to avoid this. Here's what it looks like when a struct holds a reference:
+
+```rust
+struct Excerpt<'a> {
+    text: &'a str,
+}
+
+impl<'a> Excerpt<'a> {
+    fn text(&self) -> &str {
+        self.text
+    }
+}
 
 fn main() {
-    let (tx, rx) = mpsc::channel();
-
-    for id in 0..3 {
-        let tx = tx.clone();
-        thread::spawn(move || {
-            tx.send(format!("hello from worker {id}")).unwrap();
-        });
-    }
-    drop(tx); // close our copy so the loop below can end
-
-    for msg in rx {
-        println!("{msg}");
-    }
+    let novel = String::from("Call me Ishmael. Some years ago...");
+    let first = novel.split('.').next().unwrap();
+    let excerpt = Excerpt { text: first };
+    println!("{}", excerpt.text());
 }
 ```
 
-`mpsc` means *multiple producer, single consumer*. Here's the part I love: `send` **moves** the value into the channel. After sending, the sender can't touch it anymore. You can't change data you've already handed to another thread, because ownership says it's gone.
+`Excerpt<'a>` says: "an `Excerpt` can't outlive the text it borrows." If `novel` were dropped while `excerpt` was still in use, the program wouldn't compile.
 
-# Shared State: Arc and Mutex
+Owning (`String`) is simpler. Borrowing (`&'a str`) avoids copying. Now I understand the trade-off instead of avoiding it.
 
-Sometimes threads really do need to share one value, like a counter. In C, this is where bugs live. In Rust:
+# 'static
+
+One special lifetime: `'static` means "valid for the whole program". String literals are `&'static str` because they're stored in the binary itself.
 
 ```rust
-use std::sync::{Arc, Mutex};
-use std::thread;
-
 fn main() {
-    let counter = Arc::new(Mutex::new(0));
-    let mut handles = vec![];
-
-    for _ in 0..10 {
-        let counter = Arc::clone(&counter);
-        handles.push(thread::spawn(move || {
-            let mut n = counter.lock().unwrap();
-            *n += 1;
-        })); // the lock is released here, when `n` goes out of scope
-    }
-
-    for h in handles {
-        h.join().unwrap();
-    }
-
-    println!("Result: {}", *counter.lock().unwrap()); // always 10
+    let greeting: &'static str = "I live forever";
+    println!("{greeting}");
 }
 ```
 
-Two pieces:
-
-- **Mutex<T>**: the data lives **inside** the mutex. You physically can't reach the `0` without calling `.lock()`. In C, the mutex and the data are separate things, and nothing stops you from forgetting the lock.
-- **Arc<T>**: *Atomically Reference Counted*. It lets several threads own the same value, and frees it when the last owner is done.
-
-And unlocking? It happens automatically when the guard `n` is dropped. You can't forget to unlock.
-
-# Send and Sync: The Secret Sauce
-
-Why couldn't I just use `Rc` (the non-atomic, single-threaded version of `Arc`)? Try it and the compiler says `Rc<...> cannot be sent between threads safely`.
-
-That comes from two marker traits:
-
-- **Send**: this type is safe to **move** to another thread.
-- **Sync**: this type is safe to **share** (`&T`) between threads.
-
-`Rc` updates its counter without atomic operations, so it isn't `Send`. `thread::spawn` requires its closure to be `Send`. The compiler checks this automatically for every type, including the ones you write.
-
-So "fearless concurrency" isn't a special feature. It's ownership + borrowing + traits (Parts 2, 6 and 8) all working together.
-
-# What I Learned the Hard Way
-
-Rust prevents **data races**. It doesn't prevent **deadlocks** or logic bugs. If thread A locks X then Y, and thread B locks Y then X, Rust will compile it and your program will hang. "Fearless" means you're not scared of memory corruption. You still have to think.
+A warning I picked up from reading forums: when the compiler suggests adding `'static`, it's often the wrong fix. Usually the real fix is to own the data instead.
 
 # What I Took Away
 
-- **move** closures give threads ownership, so they can't outlive borrowed data.
-- **Channels** move values between threads. Once you send something, you can't touch it.
-- **Arc<Mutex<T>>** shares mutable state, and the data is only reachable through the lock.
-- **Send** and **Sync** let the compiler check thread safety for every type.
-- Data races are compile errors. Deadlocks are still your problem.
+- Lifetimes describe **how long a borrow is valid**. They don't change how long anything lives.
+- You only write them when the compiler can't infer which input a returned reference came from.
+- Elision handles the common cases, so most code has no `'a` at all.
+- A struct holding references needs a lifetime, and owning the data is often simpler.
 
-**Part 10** is the last part of this series. I stop doing exercises and build something real: a static site generator in Rust.
+After weeks on the "hard" side of Rust, **Part 10** is the fun side: **closures and iterators**, the point where Rust started feeling like Python.

@@ -11,9 +11,11 @@ import { ProjectsSection } from './components/sections/ProjectsSection';
 import { AchievementsSection } from './components/sections/AchievementsSection';
 import { ContactSection } from './components/sections/ContactSection';
 import { BlogPage } from './components/pages/BlogPage';
+import { BlogPostPage } from './components/pages/BlogPostPage';
 import { AMAPage } from './components/pages/AMAPage';
 import { AIChat } from './components/AIChat';
 import { SectionType } from './types';
+import { useSeo } from './seo';
 import { Menu, X, Github, Linkedin, Twitter, Send } from 'lucide-react';
 
 const HomePage = () => (
@@ -106,10 +108,14 @@ const HomePage = () => (
   </div>
 );
 
-const isBlogHost = typeof window !== 'undefined' && window.location.hostname.startsWith('blog.');
-const isAmaHost = typeof window !== 'undefined' && window.location.hostname.startsWith('ama.');
-
-function App() {
+// The portfolio itself: top bar, section sidebar and the long home page
+function PortfolioLayout() {
+  useSeo({
+    title: 'Fahmi Dinsefa Jemal — Software Engineer',
+    description:
+      'Fahmi Dinsefa Jemal is a software engineer focused on backend systems and competitive programming. Portfolio, experience, and projects.',
+    path: '/',
+  });
   const [activeSection, setActiveSection] = useState<string>(SectionType.INTRO);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [location, setLocation] = useLocation();
@@ -205,27 +211,23 @@ function App() {
 
         {/* Main Content Area */}
         <main className="flex-1 md:ml-64 relative w-full">
-          <Switch>
-            {isBlogHost ? (
-              // blog.fahmidinsefa.com serves the blog at its root
-              <Route component={BlogPage} />
-            ) : isAmaHost ? (
-              // ama.fahmidinsefa.com serves the AMA form at its root
-              <Route component={AMAPage} />
-            ) : (
-              // an array, not a fragment: wouter's Switch only looks inside
-              // fragments that sit in an array, so a lone fragment rendered
-              // every route at once (the home page twice)
-              [
-                <Route key="blog" path="/blog" component={BlogPage} />,
-                <Route key="home" path="/" component={HomePage} />,
-                // catch-all
-                <Route key="any" component={HomePage} />,
-              ]
-            )}
-          </Switch>
+          <HomePage />
         </main>
       </div>
+
+    </div>
+  );
+}
+
+function App() {
+  return (
+    <div className="min-h-screen bg-void text-zinc-300 font-sans selection:bg-signal/20 selection:text-signal">
+      <Switch>
+        <Route path="/blog" component={BlogPage} />
+        <Route path="/blog/:slug" component={BlogPostPage} />
+        <Route path="/ama" component={AMAPage} />
+        <Route component={PortfolioLayout} />
+      </Switch>
 
       {/* AI Chatbot Overlay */}
       <AIChat />

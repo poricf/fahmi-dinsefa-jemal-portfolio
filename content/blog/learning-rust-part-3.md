@@ -1,3 +1,9 @@
+---
+title: Learning Rust: Part 3 - Structs, Enums & Pattern Matching
+summary: Structs felt familiar. Enums didn't: in Rust they carry data, match makes you handle every case, and null is gone entirely.
+tags: Rust, Enums, Pattern Matching
+---
+
 After weeks of fighting the Borrow Checker, I needed a win. I wanted to build something that looked like real data. Rust's answer to that is **structs** and **enums**, and the enums turned out to be the first thing in Rust I fell in love with.
 
 # Structs: Nothing Surprising (At First)

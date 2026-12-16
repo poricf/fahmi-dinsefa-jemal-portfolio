@@ -1,120 +1,154 @@
-Every Rust learner has a moment of dread when they see their first `'a`. For me it was a compiler error that said `missing lifetime specifier`, and I closed the laptop.
+---
+title: Learning Rust: Part 7 - Traits & Generics
+summary: No classes, no inheritance. Traits and generics share behaviour between types, and the generic code costs nothing at runtime.
+tags: Rust, Traits, Generics
+---
 
-This week I opened it again. Lifetimes turned out to be less scary than their reputation, once I understood what question they're answering.
+I learned object-oriented programming in Java: classes, inheritance, `extends`, `abstract`. Rust has none of that. No classes. No inheritance.
 
-# The Question: How Long Is This Reference Valid?
+What it has instead is **traits**. This week I learned that I hadn't been missing inheritance at all.
 
-Part 2 was about **who owns** a value. Lifetimes are about **how long a borrow is allowed to live**. The goal is to make one bug impossible: the dangling reference.
+# Traits: Shared Behaviour
+
+A trait describes what a type can **do**. It's close to a Java interface.
 
 ```rust
-fn main() {
-    let r;
-    {
-        let x = 5;
-        r = &x;
-        // x is dropped at the end of this block...
+trait Summary {
+    fn summarize(&self) -> String;
+
+    // A default implementation that types can override
+    fn preview(&self) -> String {
+        format!("{} (read more...)", self.summarize())
     }
-    // println!("{r}"); // ERROR: `x` does not live long enough
-}
-```
-
-In C this compiles, and `r` points at stack memory that's already gone. Rust's borrow checker compares how long `r` is used with how long `x` exists, and refuses.
-
-# When the Compiler Needs Your Help
-
-Most of the time, the compiler works out lifetimes on its own. It gets stuck when a function takes **several** references and returns one:
-
-```rust
-// fn longest(a: &str, b: &str) -> &str { ... }
-// ERROR: missing lifetime specifier
-```
-
-The compiler doesn't know if the returned reference comes from `a` or `b`, so it can't check the caller. You have to tell it:
-
-```rust
-fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {
-    if a.len() > b.len() { a } else { b }
 }
 
-fn main() {
-    let s1 = String::from("borrow checker");
-    let result;
-    {
-        let s2 = String::from("lifetimes");
-        result = longest(&s1, &s2);
-        println!("Longest: {result}");
+struct Post {
+    title: String,
+    author: String,
+}
+
+struct Tweet {
+    username: String,
+    text: String,
+}
+
+impl Summary for Post {
+    fn summarize(&self) -> String {
+        format!("{} by {}", self.title, self.author)
     }
-    // println!("{result}"); // ERROR: s2 might be what result points to
-}
-```
-
-Here's the key insight that unlocked it for me: **`'a` doesn't make anything live longer.** It's not an instruction. It's a **description**: "the returned reference is valid for as long as both inputs are valid." The compiler uses that description to check every caller.
-
-# Elision: Why You Rarely Write Them
-
-I'd written dozens of functions that returned references without any `'a`. Why did those work? **Lifetime elision rules**. The compiler fills in the obvious cases:
-
-1. Every reference parameter gets its own lifetime.
-2. If there's exactly one input lifetime, the output gets it.
-3. If one of the inputs is `&self` or `&mut self`, the output gets `self`'s lifetime.
-
-```rust
-// You write this:
-fn first_word(s: &str) -> &str {
-    s.split_whitespace().next().unwrap_or("")
 }
 
-// The compiler reads it as this:
-// fn first_word<'a>(s: &'a str) -> &'a str
-```
-
-So you only write lifetimes when there's real ambiguity. That's much rarer than the memes suggest.
-
-# Structs That Borrow
-
-Back in Part 3, I made all my struct fields `String` to avoid this. Here's what it looks like when a struct holds a reference:
-
-```rust
-struct Excerpt<'a> {
-    text: &'a str,
-}
-
-impl<'a> Excerpt<'a> {
-    fn text(&self) -> &str {
-        self.text
+impl Summary for Tweet {
+    fn summarize(&self) -> String {
+        format!("@{}: {}", self.username, self.text)
     }
 }
 
 fn main() {
-    let novel = String::from("Call me Ishmael. Some years ago...");
-    let first = novel.split('.').next().unwrap();
-    let excerpt = Excerpt { text: first };
-    println!("{}", excerpt.text());
+    let p = Post { title: String::from("Learning Rust"), author: String::from("Fahmi") };
+    let t = Tweet { username: String::from("fahmi"), text: String::from("Traits are great") };
+    println!("{}", p.summarize());
+    println!("{}", t.summarize());
+    println!("{}", t.preview());
 }
 ```
 
-`Excerpt<'a>` says: "an `Excerpt` can't outlive the text it borrows." If `novel` were dropped while `excerpt` was still in use, the program wouldn't compile.
+The difference from Java: you can implement **your** trait for **someone else's** type. I can write `impl Summary for Vec<String>` if I want. Behaviour isn't locked into a class hierarchy at the moment you define the type.
 
-Owning (`String`) is simpler. Borrowing (`&'a str`) avoids copying. Now I understand the trade-off instead of avoiding it.
+# Generics: Write It Once
 
-# 'static
+Generics let a function work with many types. Here's the classic "largest element" function:
 
-One special lifetime: `'static` means "valid for the whole program". String literals are `&'static str` because they're stored in the binary itself.
+```rust
+fn largest<T: PartialOrd + Copy>(list: &[T]) -> T {
+    let mut largest = list[0];
+    for &item in list {
+        if item > largest {
+            largest = item;
+        }
+    }
+    largest
+}
+
+fn main() {
+    println!("{}", largest(&[34, 50, 25, 100, 65]));
+    println!("{}", largest(&[1.5, 0.2, 9.9]));
+    println!("{}", largest(&['r', 'u', 's', 't']));
+}
+```
+
+`T: PartialOrd + Copy` is a **trait bound**. It says: "T can be any type, **as long as** it can be compared and copied." Without the bound, `item > largest` wouldn't compile, because the compiler can't assume every type supports `>`.
+
+C++ templates let you write this without saying what `T` needs, and you get a page of error messages when it goes wrong. Rust makes you state the contract up front.
+
+# impl Trait and where Clauses
+
+Two styles that make signatures easier to read:
+
+```rust
+use std::fmt::Display;
+
+// "Some type that implements Summary"
+fn notify(item: &impl Summary) {
+    println!("Breaking news! {}", item.summarize());
+}
+
+// A where clause when the bounds get long
+fn print_pair<T, U>(a: T, b: U)
+where
+    T: Display,
+    U: Display + Clone,
+{
+    println!("{a} and {b}");
+}
+```
+
+# Zero-Cost Abstractions
+
+This is the part that blew my mind. When you call a generic function with an `i32`, the compiler generates an `i32`-only copy of it (this is called **monomorphization**). There's no runtime lookup and no boxing. The generic code is as fast as if you had written it by hand for each type.
+
+If you **do** want runtime dispatch (for example, a list of different types that all implement one trait), you ask for it explicitly with `dyn`:
 
 ```rust
 fn main() {
-    let greeting: &'static str = "I live forever";
-    println!("{greeting}");
+    let items: Vec<Box<dyn Summary>> = vec![
+        Box::new(Post { title: String::from("Part 6"), author: String::from("Fahmi") }),
+        Box::new(Tweet { username: String::from("rustlang"), text: String::from("1.85 is out") }),
+    ];
+
+    for item in &items {
+        println!("{}", item.summarize());
+    }
 }
 ```
 
-A warning I picked up from reading forums: when the compiler suggests adding `'static`, it's often the wrong fix. Usually the real fix is to own the data instead.
+Rust doesn't choose static or dynamic dispatch for you. You choose, and you can see the choice in the code.
+
+# Derive: Free Traits
+
+Many common traits can be generated for you:
+
+```rust
+#[derive(Debug, Clone, PartialEq)]
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let a = Point { x: 1, y: 2 };
+    let b = a.clone();
+    println!("{:?} == {:?}: {}", a, b, a == b);
+}
+```
+
+That `#[derive(...)]` line is a macro writing the trait implementations for you. Remember the `!` on `println!` from Part 0? Macros are everywhere.
 
 # What I Took Away
 
-- Lifetimes describe **how long a borrow is valid**. They don't change how long anything lives.
-- You only write them when the compiler can't infer which input a returned reference came from.
-- Elision handles the common cases, so most code has no `'a` at all.
-- A struct holding references needs a lifetime, and owning the data is often simpler.
+- **Traits** define shared behaviour without inheritance, and you can add them to types you didn't write.
+- **Generics** with **trait bounds** state what a type must support, up front.
+- Generic code is **zero-cost** because of monomorphization. `dyn Trait` is opt-in runtime dispatch.
+- **#[derive]** gives you `Debug`, `Clone`, `PartialEq` and more for free.
 
-After seven parts on the "hard" side of Rust, **Part 8** is the fun side: **closures and iterators**, the point where Rust started feeling like Python.
+In **Part 8**, I learn how Rust tests code, before facing the thing I'd been avoiding since Part 3: **lifetimes**.

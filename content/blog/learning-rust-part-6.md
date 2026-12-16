@@ -1,148 +1,192 @@
-I learned object-oriented programming in Java: classes, inheritance, `extends`, `abstract`. Rust has none of that. No classes. No inheritance.
+---
+title: Learning Rust: Part 6 - Modules, Crates & Cargo
+summary: My main.rs got too long, so I learned how Rust organises code: modules, pub and use, files as modules, crates.io dependencies, semver and Cargo.lock.
+tags: Rust, Cargo, Modules
+---
 
-What it has instead is **traits**. This week I learned that I hadn't been missing inheritance at all.
+By the end of Part 5 my `main.rs` was about 300 lines of structs, enums, string helpers and a `HashMap` word counter, all in one file. In Python I would have split it into a few files and written `import`. This week I learned how Rust does that, and it is stricter than Python in a way I ended up liking.
 
-# Traits: Shared Behaviour
+# Modules: Namespaces With Privacy
 
-A trait describes what a type can **do**. It's close to a Java interface.
+A module is a named box for code. You can write one inline with `mod`:
 
 ```rust
-trait Summary {
-    fn summarize(&self) -> String;
-
-    // A default implementation that types can override
-    fn preview(&self) -> String {
-        format!("{} (read more...)", self.summarize())
+mod geometry {
+    pub struct Point {
+        pub x: f64,
+        pub y: f64,
     }
-}
 
-struct Post {
-    title: String,
-    author: String,
-}
-
-struct Tweet {
-    username: String,
-    text: String,
-}
-
-impl Summary for Post {
-    fn summarize(&self) -> String {
-        format!("{} by {}", self.title, self.author)
+    pub fn distance(a: &Point, b: &Point) -> f64 {
+        square(a.x - b.x) + square(a.y - b.y)
     }
-}
 
-impl Summary for Tweet {
-    fn summarize(&self) -> String {
-        format!("@{}: {}", self.username, self.text)
+    // No `pub`: only code inside `geometry` can call this
+    fn square(v: f64) -> f64 {
+        v * v
     }
 }
 
 fn main() {
-    let p = Post { title: String::from("Learning Rust"), author: String::from("Fahmi") };
-    let t = Tweet { username: String::from("fahmi"), text: String::from("Traits are great") };
-    println!("{}", p.summarize());
-    println!("{}", t.summarize());
-    println!("{}", t.preview());
+    let a = geometry::Point { x: 0.0, y: 0.0 };
+    let b = geometry::Point { x: 3.0, y: 4.0 };
+    println!("{}", geometry::distance(&a, &b).sqrt()); // 5
+    // geometry::square(2.0); // ERROR: function `square` is private
 }
 ```
 
-The difference from Java: you can implement **your** trait for **someone else's** type. I can write `impl Summary for Vec<String>` if I want. Behaviour isn't locked into a class hierarchy at the moment you define the type.
+The big difference from Python: **everything is private by default**. In Python, a leading underscore is a polite request. In Rust, if you didn't write `pub`, the code outside the module can't touch it. The compiler enforces it.
 
-# Generics: Write It Once
-
-Generics let a function work with many types. Here's the classic "largest element" function:
+It goes down to struct fields too. A `pub struct` with private fields can only be built inside its module, which is how you force people to go through a constructor:
 
 ```rust
-fn largest<T: PartialOrd + Copy>(list: &[T]) -> T {
-    let mut largest = list[0];
-    for &item in list {
-        if item > largest {
-            largest = item;
+mod bank {
+    pub struct Account {
+        pub owner: String,
+        balance: u64, // private
+    }
+
+    impl Account {
+        pub fn new(owner: &str) -> Account {
+            Account { owner: owner.to_string(), balance: 0 }
+        }
+
+        pub fn deposit(&mut self, amount: u64) {
+            self.balance += amount;
+        }
+
+        pub fn balance(&self) -> u64 {
+            self.balance
         }
     }
-    largest
 }
 
 fn main() {
-    println!("{}", largest(&[34, 50, 25, 100, 65]));
-    println!("{}", largest(&[1.5, 0.2, 9.9]));
-    println!("{}", largest(&['r', 'u', 's', 't']));
+    let mut acc = bank::Account::new("fahmi");
+    acc.deposit(50);
+    // acc.balance = 1_000_000; // ERROR: field `balance` is private
+    println!("{} has {}", acc.owner, acc.balance());
 }
 ```
 
-`T: PartialOrd + Copy` is a **trait bound**. It says: "T can be any type, **as long as** it can be compared and copied." Without the bound, `item > largest` wouldn't compile, because the compiler can't assume every type supports `>`.
+This is the same idea as `private` fields in Java, but it works on the module, not the class.
 
-C++ templates let you write this without saying what `T` needs, and you get a page of error messages when it goes wrong. Rust makes you state the contract up front.
+# Files Are Modules
 
-# impl Trait and where Clauses
+Inline modules are nice for examples, but the real point is splitting files. The rule: `mod geometry;` (with a semicolon, no body) tells the compiler "the contents are in `geometry.rs` next to me".
 
-Two styles that make signatures easier to read:
-
-```rust
-use std::fmt::Display;
-
-// "Some type that implements Summary"
-fn notify(item: &impl Summary) {
-    println!("Breaking news! {}", item.summarize());
-}
-
-// A where clause when the bounds get long
-fn print_pair<T, U>(a: T, b: U)
-where
-    T: Display,
-    U: Display + Clone,
-{
-    println!("{a} and {b}");
-}
+```text
+src/
+  main.rs
+  geometry.rs
+  text/
+    mod.rs     (or src/text.rs, the newer style)
+    counter.rs
 ```
 
-# Zero-Cost Abstractions
-
-This is the part that blew my mind. When you call a generic function with an `i32`, the compiler generates an `i32`-only copy of it (this is called **monomorphization**). There's no runtime lookup and no boxing. The generic code is as fast as if you had written it by hand for each type.
-
-If you **do** want runtime dispatch (for example, a list of different types that all implement one trait), you ask for it explicitly with `dyn`:
-
 ```rust
+// src/main.rs
+mod geometry;
+mod text;
+
+use geometry::Point;
+use text::counter::word_counts;
+
 fn main() {
-    let items: Vec<Box<dyn Summary>> = vec![
-        Box::new(Post { title: String::from("Part 6"), author: String::from("Fahmi") }),
-        Box::new(Tweet { username: String::from("rustlang"), text: String::from("1.85 is out") }),
-    ];
+    let p = Point { x: 1.0, y: 2.0 };
+    println!("{} {}", p.x, p.y);
+    println!("{:?}", word_counts("a b a"));
+}
+```
 
-    for item in &items {
-        println!("{}", item.summarize());
+```rust
+// src/text/mod.rs
+pub mod counter;
+```
+
+The thing that confused me for a whole evening: creating `counter.rs` does **nothing** on its own. Unlike Python, where any `.py` file is importable, a Rust file is only part of the program if some parent declares it with `mod`. I kept getting "unresolved import" and staring at a file that clearly existed.
+
+# use, crate, super
+
+`use` just creates a shortcut to a path. Paths can start from a few places:
+
+- `crate::` is the root of your crate (like an absolute path).
+- `super::` is the parent module (like `..`).
+- `self::` is the current module.
+
+```rust
+mod shapes {
+    pub mod circle {
+        pub fn area(r: f64) -> f64 {
+            super::PI_ISH * r * r
+        }
     }
+
+    const PI_ISH: f64 = 3.14;
 }
-```
 
-Rust doesn't choose static or dynamic dispatch for you. You choose, and you can see the choice in the code.
-
-# Derive: Free Traits
-
-Many common traits can be generated for you:
-
-```rust
-#[derive(Debug, Clone, PartialEq)]
-struct Point {
-    x: i32,
-    y: i32,
-}
+use crate::shapes::circle;
 
 fn main() {
-    let a = Point { x: 1, y: 2 };
-    let b = a.clone();
-    println!("{:?} == {:?}: {}", a, b, a == b);
+    println!("{}", circle::area(2.0)); // 12.56
 }
 ```
 
-That `#[derive(...)]` line is a macro writing the trait implementations for you. Remember the `!` on `println!` from Part 0? Macros are everywhere.
+Notice that `circle` can read the private `PI_ISH` from its parent. Child modules can see their ancestors' private items, but parents can't see their children's private items. It took me a minute, but it makes sense: the inner module is part of the outer one's implementation.
+
+# Crates and Cargo.toml
+
+A **crate** is one compilation unit: either a binary (has `main.rs`) or a library (has `lib.rs`). A **package** is what `cargo new` gives you, with a `Cargo.toml` describing it.
+
+Adding a dependency from crates.io is one line. This week's exercise was a number-guessing game, so I needed random numbers:
+
+```toml
+[package]
+name = "guess"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+rand = "0.8"
+```
+
+```rust
+use rand::Rng;
+
+fn main() {
+    let secret = rand::thread_rng().gen_range(1..=100);
+    println!("I picked {secret}");
+}
+```
+
+You can also run `cargo add rand` and it edits `Cargo.toml` for you. Coming from `pip install` plus a `requirements.txt` I always forgot to update, having one tool do both felt good. It's close to how Go modules work, which I'd used a little.
+
+# The Commands I Actually Use
+
+```bash
+cargo check            # type-check only, fastest feedback
+cargo build            # debug build into target/debug
+cargo run              # build + run
+cargo run --release    # optimised build, much faster binary
+cargo add serde        # add a dependency
+```
+
+`cargo check` became my most-used command. It doesn't produce a binary, so it's quick, and most of my time in Rust is spent getting the compiler to agree with me anyway.
+
+# Semver and Cargo.lock
+
+`rand = "0.8"` does not mean exactly 0.8.0. Cargo reads it as "any version compatible with 0.8", which means `>=0.8.0, <0.9.0`. For crates at 1.0 or above, `"1.2"` means `>=1.2.0, <2.0.0`. The idea is semantic versioning: a new major version (or a new minor version while still at 0.x) is allowed to break you, anything else isn't.
+
+So which exact version did I get? That's written in **Cargo.lock**, which Cargo generates on the first build. It pins every dependency, including the dependencies of dependencies, so the next build uses the same versions. `cargo update` is how you move them forward on purpose.
+
+For a program (binary) you commit `Cargo.lock` so everyone builds the same thing. It's the reproducibility I wanted from `pip freeze` but never set up properly.
 
 # What I Took Away
 
-- **Traits** define shared behaviour without inheritance, and you can add them to types you didn't write.
-- **Generics** with **trait bounds** state what a type must support, up front.
-- Generic code is **zero-cost** because of monomorphization. `dyn Trait` is opt-in runtime dispatch.
-- **#[derive]** gives you `Debug`, `Clone`, `PartialEq` and more for free.
+- **Modules** are namespaces, and everything is **private by default**.
+- A file is only a module if a parent declares it with `mod name;`.
+- `use` creates shortcuts. `crate::`, `super::` and `self::` say where a path starts.
+- **Cargo.toml** lists dependencies with semver ranges. **Cargo.lock** pins the exact versions.
+- `cargo check` is the fastest feedback loop in Rust.
 
-In **Part 7**, I finally face the thing I'd been avoiding since Part 3: **lifetimes**.
+In **Part 7**, I look at the feature that replaced inheritance for me: **traits and generics**.

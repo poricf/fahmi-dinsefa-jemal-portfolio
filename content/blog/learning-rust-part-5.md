@@ -1,3 +1,9 @@
+---
+title: Learning Rust: Part 5 - Strings, Vectors & HashMaps
+summary: Why Rust has two string types, why s[0] doesn't compile (Amharic helps explain it), and the collections I use every day.
+tags: Rust, Strings, Collections
+---
+
 I thought strings would be the easy week. Every language has strings. Then I tried to get the first character of a string with `s[0]`, and the compiler refused.
 
 # String vs &str
@@ -120,4 +126,4 @@ fn main() {
 - **Vec** and **HashMap** cover most of what you need, and `.get()` gives you an `Option` instead of a crash.
 - The borrow checker catches iterator invalidation before your program even runs.
 
-In **Part 6**, I learn how Rust shares behaviour between types without classes or inheritance: **traits and generics**.
+In **Part 6**, my code finally outgrows one file, so I learn how Rust organises it: **modules, crates and Cargo**.

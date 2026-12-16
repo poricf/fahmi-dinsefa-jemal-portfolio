@@ -217,7 +217,8 @@ export const projects: ProjectItem[] = [
     featured: true,
     description: "A command-line-first static site generator for portfolios and blogs. An interactive setup wizard writes the site's configuration, type-safe Askama templates compile it to static HTML, and an Axum server gives a live preview. The output deploys to any static host.",
     tech: ["Rust", "Axum", "Askama", "CLI"],
-    repo: "https://github.com/poricf/AxumPress"
+    repo: "https://github.com/poricf/AxumPress",
+    writeup: "/blog/learning-rust-part-21"
   },
   {
     title: "Tsere Musna",
@@ -297,20 +298,13 @@ export const blogPosts: BlogPost[] = [
     id: "discord-migration-thoughts",
     title: "Case Study: My Thoughts on Discord's Switch",
     category: "System Design",
-    date: "Feb 24, 2025",
-    readTime: "3 min",
+    date: "Jul 24, 2025",
+    readTime: "12 min",
     likes: 124,
     tags: ["Systems", "Go", "Rust"],
-    summary: "Why Discord replaced Go with Rust. My analysis of their latency spikes and why the Garbage Collector was the villain.",
-    content: `# Thoughts on the Discord Migration
-    
-(This post is a work in progress. I'm currently compiling my notes on the Read States service architecture.)
-
-In the meantime, the core takeaway is: **Garbage Collection is not free.**
-
-When you operate at Discord's scale, "stop-the-world" GC pauses go from being a microsecond annoyance to a massive user experience degrader. Rust's ownership model solves this by removing the GC entirely, not by manual memory management, but by compile-time analysis.
-
-Full analysis coming soon.`
+    summary: "Discord hit the limits of Go's garbage collector scaling a core service. The real story of why they rewrote it in Rust, what they tried first, and why the switch was more than hype.",
+    // Full text lives in content/blog/discord-migration-thoughts.md (loaded by BlogSection)
+    content: "",
   },
   {
     id: "learning-rust-part-2",
