@@ -3,21 +3,6 @@ import { ExperienceItem, ProjectItem, SkillCategory, AchievementItem, BlogPost, 
 // --- EXPERIENCE ---
 export const experiences: ExperienceItem[] = [
   {
-    company: "Ethiosia",
-    link: "",
-    location: "Addis Ababa, Ethiopia",
-    roles: [
-      {
-        title: "Founder",
-        period: "Present",
-        description: [
-          "Founded Ethiosia, where we build impactful products, including ExitPrep (exitprep.cloud)."
-        ],
-        tech: ["Product", "Engineering Leadership"]
-      }
-    ]
-  },
-  {
     company: "Robotic Games Inc. (Funded by Founders)",
     link: "",
     location: "San Francisco, California, United States · Remote",
@@ -239,7 +224,7 @@ export const projects: ProjectItem[] = [
   }
 ];
 
-// Smaller pieces of work. Empty for now: ExitPrep and the other products live under Ethiosia (see experiences).
+// Smaller pieces of work. Empty for now.
 export const projectLogs: ProjectItem[] = [];
 
 // --- ACHIEVEMENTS ---
