@@ -138,7 +138,7 @@ const MarkdownRenderer: React.FC<{ content: string }> = ({ content }) => {
            if (image) {
              return (
                <figure key={`${index}-${lineIndex}`} className="my-8">
-                 <img src={image[2]} alt={image[1]} loading="lazy" className="w-full rounded-sm border border-zinc-800" />
+                 <a href={image[2]} target="_blank" rel="noreferrer" title="Open full size"><img src={image[2]} alt={image[1]} loading="lazy" className="w-full rounded-sm border border-zinc-800 hover:border-zinc-600 transition-colors" /></a>
                  {image[1] && <figcaption className="mt-2 text-center font-mono text-xs text-zinc-500">{image[1]}</figcaption>}
                </figure>
              );

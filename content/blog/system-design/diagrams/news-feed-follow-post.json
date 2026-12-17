@@ -1,0 +1,20 @@
+{
+  "nodes": [
+    { "id": "client", "label": "Client\nweb / mobile", "kind": "client", "x": 30, "y": 150 },
+    { "id": "gw", "label": "API Gateway\nauth, routing", "kind": "gateway", "x": 220, "y": 150 },
+    { "id": "post", "label": "Post Service\nstateless", "kind": "service", "x": 520, "y": 50 },
+    { "id": "follow", "label": "Follow Service\nstateless", "kind": "service", "x": 520, "y": 250 },
+    { "id": "posts", "label": "Posts\nDynamoDB", "kind": "db", "x": 760, "y": 45, "w": 170, "h": 78 },
+    { "id": "follows", "label": "Follows\nPK follower, GSI followee", "kind": "db", "x": 760, "y": 245, "w": 220, "h": 78 }
+  ],
+  "edges": [
+    { "from": "client", "to": "gw" },
+    { "from": "gw", "to": "post", "label": "POST /posts", "via": [[420, 184], [420, 84]] },
+    { "from": "gw", "to": "follow", "label": "PUT /follows", "via": [[440, 184], [440, 284]] },
+    { "from": "post", "to": "posts" },
+    { "from": "follow", "to": "follows" }
+  ],
+  "notes": [
+    { "text": "writes are small and rare compared to feed reads", "x": 520, "y": 380 }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "width": 990,
+  "nodes": [
+    { "id": "client", "label": "Client\nweb / mobile", "kind": "client", "x": 30, "y": 220 },
+    { "id": "gw", "label": "API Gateway\nauth, rate limit", "kind": "gateway", "x": 220, "y": 220 },
+    { "id": "follow", "label": "Follow Service", "kind": "service", "x": 470, "y": 40 },
+    { "id": "post", "label": "Post Service", "kind": "service", "x": 470, "y": 160 },
+    { "id": "kafka", "label": "Kafka\npost.created", "kind": "queue", "x": 455, "y": 270 },
+    { "id": "feed", "label": "Feed Service", "kind": "service", "x": 470, "y": 380 },
+    { "id": "follows", "label": "Follows\nDynamoDB", "kind": "db", "x": 720, "y": 30, "w": 150, "h": 78 },
+    { "id": "posts", "label": "Posts\nDynamoDB", "kind": "db", "x": 720, "y": 150, "w": 150, "h": 78 },
+    { "id": "fan", "label": "Fan-out Workers", "kind": "worker", "x": 720, "y": 276 },
+    { "id": "fcache", "label": "Feed Cache\nRedis cluster", "kind": "cache", "x": 728, "y": 374 },
+    { "id": "pcache", "label": "Post Cache\nRedis, replicated", "kind": "cache", "x": 720, "y": 490 }
+  ],
+  "edges": [
+    { "from": "client", "to": "gw" },
+    { "from": "gw", "to": "follow", "via": [[410, 254], [410, 68]] },
+    { "from": "gw", "to": "post", "via": [[410, 254], [410, 188]] },
+    { "from": "gw", "to": "feed", "via": [[410, 254], [410, 408]] },
+    { "from": "follow", "to": "follows" },
+    { "from": "post", "to": "posts" },
+    { "from": "post", "to": "kafka" },
+    { "from": "kafka", "to": "fan" },
+    { "from": "fan", "to": "follows", "label": "followers", "via": [[940, 304], [940, 69]] },
+    { "from": "fan", "to": "fcache" },
+    { "from": "feed", "to": "fcache", "label": "ids" },
+    { "from": "feed", "to": "pcache", "label": "hydrate", "via": [[535, 524]] }
+  ]
+}

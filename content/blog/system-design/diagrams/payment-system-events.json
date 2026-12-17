@@ -1,0 +1,23 @@
+{
+  "nodes": [
+    { "id": "svc", "label": "Payment Service", "kind": "service", "x": 20, "y": 60 },
+    { "id": "db", "label": "Payments DB\npayments + outbox", "kind": "db", "x": 240, "y": 54 },
+    { "id": "cdc", "label": "CDC Relay\nDebezium", "kind": "worker", "x": 500, "y": 54 },
+    { "id": "kafka", "label": "Kafka\npayment_events", "kind": "queue", "x": 760, "y": 54 },
+    { "id": "disp", "label": "Webhook Dispatcher\nsign + retry", "kind": "worker", "x": 762, "y": 260 },
+    { "id": "ep", "label": "Merchant Endpoint\nHTTPS /webhooks", "kind": "external", "x": 400, "y": 260 },
+    { "id": "log", "label": "Delivery Log\nattempts, next_at", "kind": "db", "x": 766, "y": 440 }
+  ],
+  "edges": [
+    { "from": "svc", "to": "db", "label": "1 txn" },
+    { "from": "db", "to": "cdc", "label": "WAL" },
+    { "from": "cdc", "to": "kafka", "label": "publish" },
+    { "from": "kafka", "to": "disp", "label": "consume" },
+    { "from": "disp", "to": "ep", "label": "POST signed event" },
+    { "from": "disp", "to": "log", "label": "record attempt", "both": true }
+  ],
+  "notes": [
+    { "text": "2xx = done; otherwise retry with backoff for ~3 days", "x": 20, "y": 420 },
+    { "text": "merchant dedupes on event id", "x": 20, "y": 442 }
+  ]
+}

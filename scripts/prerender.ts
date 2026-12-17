@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { blogPosts } from '../data';
-import { assembleBlog, buildRustSeries, SERIES_FILE } from '../blogSeries';
+import { assembleBlog, buildRustSeries, buildSystemDesignSeries, SERIES_FILE } from '../blogSeries';
 import { SITE_URL, SITE_NAME } from '../seo';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -24,7 +24,13 @@ const seriesFiles = Object.fromEntries(
     .map((f) => [f, fs.readFileSync(path.join(contentDir, f), 'utf8')])
 );
 const discordBody = fs.readFileSync(path.join(contentDir, 'discord-migration-thoughts.md'), 'utf8');
-const posts = assembleBlog(blogPosts, buildRustSeries(seriesFiles), discordBody);
+const sdDir = path.join(contentDir, 'system-design');
+const sdFiles = Object.fromEntries(
+  (fs.existsSync(sdDir) ? fs.readdirSync(sdDir) : [])
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => [`system-design/${f}`, fs.readFileSync(path.join(sdDir, f), 'utf8')])
+);
+const posts = assembleBlog(blogPosts, [...buildRustSeries(seriesFiles), ...buildSystemDesignSeries(sdFiles)], discordBody);
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 

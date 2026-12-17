@@ -1,0 +1,28 @@
+{
+  "nodes": [
+    { "id": "a", "label": "Editor A\nbrowser", "kind": "client", "x": 30, "y": 60 },
+    { "id": "b", "label": "Editor B\nbrowser", "kind": "client", "x": 30, "y": 300 },
+    { "id": "gw", "label": "API Gateway\nauth + REST", "kind": "gateway", "x": 270, "y": 30, "w": 154 },
+    { "id": "router", "label": "WebSocket Router\nhash(doc_id)", "kind": "gateway", "x": 270, "y": 230 },
+    { "id": "zk", "label": "Ring Config\nZooKeeper", "kind": "service", "x": 270, "y": 420, "w": 154 },
+    { "id": "docsvc", "label": "Document Service\nstateless", "kind": "service", "x": 530, "y": 30 },
+    { "id": "collab", "label": "Collab Server\nOT + presence", "kind": "service", "x": 530, "y": 230, "w": 154 },
+    { "id": "worker", "label": "Compaction\nWorker", "kind": "worker", "x": 530, "y": 420, "w": 154 },
+    { "id": "pg", "label": "Document Metadata\nPostgres", "kind": "db", "x": 800, "y": 30 },
+    { "id": "ops", "label": "Operations Log\nCassandra", "kind": "db", "x": 800, "y": 230, "w": 162 },
+    { "id": "s3", "label": "Snapshots\nS3", "kind": "blob", "x": 800, "y": 420, "w": 162 }
+  ],
+  "edges": [
+    { "from": "a", "to": "gw", "label": "REST" },
+    { "from": "a", "to": "router", "label": "WebSocket", "via": [[200, 160], [200, 264]] },
+    { "from": "b", "to": "router" },
+    { "from": "gw", "to": "docsvc" },
+    { "from": "docsvc", "to": "pg" },
+    { "from": "router", "to": "collab" },
+    { "from": "collab", "to": "ops", "label": "append ops" },
+    { "from": "collab", "to": "pg", "label": "ACL", "dashed": true },
+    { "from": "zk", "to": "router", "label": "ring", "dashed": true },
+    { "from": "ops", "to": "worker" },
+    { "from": "worker", "to": "s3", "label": "snapshot" }
+  ]
+}

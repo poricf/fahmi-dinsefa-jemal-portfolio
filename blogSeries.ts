@@ -68,6 +68,37 @@ export const buildRustSeries = (files: Record<string, string>): BlogPost[] => {
     .reverse();
 };
 
+// System design series: content/blog/system-design/<slug>.md with front-matter
+//   title, summary, tags, date (e.g. Nov 13, 2026), order (1, 2, ...)
+export const SYSTEM_DESIGN_FILE = /system-design\/([a-z0-9-]+)\.md$/;
+
+export const buildSystemDesignSeries = (files: Record<string, string>): BlogPost[] => {
+  const posts = Object.entries(files)
+    .map(([path, raw]) => {
+      const slug = path.match(SYSTEM_DESIGN_FILE)?.[1];
+      const { meta, body } = parseFrontMatter(raw);
+      return {
+        order: Number(meta.order) || 0,
+        id: `system-design-${slug}`,
+        title: meta.title || slug || '',
+        summary: meta.summary || '',
+        tags: (meta.tags || 'System Design').split(',').map((t) => t.trim()).filter(Boolean),
+        date: meta.date || '',
+        readTime: readTimeFor(body),
+        content: body,
+      };
+    })
+    .filter((p) => p.id !== 'system-design-undefined')
+    .sort((a, b) => a.order - b.order);
+  return posts.map(({ order, ...post }, i) => ({
+    ...post,
+    category: 'System Design',
+    likes: 0,
+    prevPost: posts[i - 1] ? { id: posts[i - 1].id, title: posts[i - 1].title } : undefined,
+    nextPost: posts[i + 1] ? { id: posts[i + 1].id, title: posts[i + 1].title } : undefined,
+  }));
+};
+
 const parseBlogDate = (date: string) => Date.parse(date) || 0;
 
 /** Every post on the blog, newest first. `discordBody` is the full case-study markdown. */
