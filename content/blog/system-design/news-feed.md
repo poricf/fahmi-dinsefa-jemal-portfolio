@@ -2,7 +2,7 @@
 title: System Design: Social Media News Feed
 summary: Designing a Facebook-style news feed: follow people, post, and scroll a feed of the people you follow. The interesting part is fan-out, and what to do when one account has fifty million followers.
 tags: System Design, Caching, Fan-out, Kafka, Redis
-date: Nov 13, 2026
+date: Nov 14, 2025
 order: 1
 ---
 

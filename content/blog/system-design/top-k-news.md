@@ -2,7 +2,7 @@
 title: System Design: Top-K Trending News
 summary: Designing a service that shows the K most-viewed news articles over the last hour, day, month and all time, fed by a firehose of view events and served to a homepage in milliseconds.
 tags: System Design, Stream Processing, Kafka, Flink, Count-Min Sketch
-date: Dec 11, 2026
+date: May 1, 2026
 order: 5
 ---
 

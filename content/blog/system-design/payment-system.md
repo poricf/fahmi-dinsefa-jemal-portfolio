@@ -2,7 +2,7 @@
 title: System Design: A Stripe-like Payment System
 summary: Designing a payment platform where merchants create payments, charge cards through the card networks and get told what happened. The hard part is not throughput, it's never charging anyone twice and always knowing where the money is.
 tags: System Design, Payments, Idempotency, Distributed Systems, Kafka
-date: Nov 27, 2026
+date: Feb 6, 2026
 order: 3
 ---
 

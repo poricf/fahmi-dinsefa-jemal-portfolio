@@ -2,7 +2,7 @@
 title: System Design: Google Docs
 summary: Designing a collaborative editor where many people type into the same document at once and see each other's edits and cursors live. OT vs CRDT, routing every editor of a doc to one server, and storing operations without the log growing forever.
 tags: System Design, Real-Time, WebSockets, OT, CRDT
-date: Nov 20, 2026
+date: Dec 26, 2025
 order: 2
 ---
 

@@ -2,7 +2,7 @@
 title: System Design: A Distributed Rate Limiter
 summary: Designing a rate limiter that enforces per-client limits across a whole fleet of API servers: algorithms, an atomic Redis Lua script, where the limiter should live, and what to do when Redis goes down.
 tags: System Design, Rate Limiting, Redis, Distributed Systems, API Gateway
-date: Dec 4, 2026
+date: Mar 20, 2026
 order: 4
 ---
 
@@ -137,7 +137,7 @@ Gateways are stateless, all shared state is in Redis, and the rules service is o
 
 There are four standard algorithms, and the interesting part is what each one gives up.
 
-**Bad solution: fixed window counter.** One counter per client per window (`rl:search:key_9f2:202612041530`). `INCR`, check against the limit, let the key expire. It's cheap: one integer per client. The problem is the boundary. A client can send 100 requests at 15:30:59 and another 100 at 15:31:00, which is 200 requests in two seconds against a "100 per minute" limit. For protecting a backend from bursts, that's exactly the case you wanted to stop.
+**Bad solution: fixed window counter.** One counter per client per window (`rl:search:key_9f2:202603201530`). `INCR`, check against the limit, let the key expire. It's cheap: one integer per client. The problem is the boundary. A client can send 100 requests at 15:30:59 and another 100 at 15:31:00, which is 200 requests in two seconds against a "100 per minute" limit. For protecting a backend from bursts, that's exactly the case you wanted to stop.
 
 **Good solution: sliding window log.** Store a timestamp for every request in a Redis sorted set. On each request, remove entries older than the window (`ZREMRANGEBYSCORE`), count what's left (`ZCARD`), and add the new one if under the limit. This is perfectly accurate: it really is "at most 100 in any 60-second span". The cost is memory: a client with a limit of 10,000 per hour stores up to 10,000 entries. Across 100 million keys that doesn't fit, and each check does more work.
 
