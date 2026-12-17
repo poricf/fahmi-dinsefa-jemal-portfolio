@@ -2,6 +2,22 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <script>
+      // blog. and ama. subdomains moved to fahmidinsefa.com/blog and /ama.
+      // Redirect before anything renders, and again if the browser restores
+      // this page from its back/forward cache, so Back never shows a blank page.
+      (function () {
+        function go() {
+          var h = location.hostname, base = /^blog\./.test(h) ? '/blog' : /^ama\./.test(h) ? '/ama' : null;
+          if (!base) return;
+          var rest = location.pathname.replace(/^\/(blog|ama)(?=\/|$)/, '').replace(/\.html$/, '').replace(/^\/$/, '');
+          location.replace('https://fahmidinsefa.com' + base + rest + location.search + location.hash);
+          document.documentElement.style.display = 'none';
+        }
+        go();
+        addEventListener('pageshow', function (e) { if (e.persisted) go(); });
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Fahmi Dinsefa Jemal — Software Engineer</title>
     <meta name="description" content="Fahmi Dinsefa Jemal is a software engineer focused on backend systems and competitive programming. Portfolio, experience, and projects." />

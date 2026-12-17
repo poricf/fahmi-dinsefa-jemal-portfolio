@@ -3,14 +3,8 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
 
-// blog.fahmidinsefa.com and ama.fahmidinsefa.com used to host these pages;
-// send old links to their home on the main domain (one domain is better for SEO).
-const { hostname, pathname, search, hash } = window.location;
-const legacy = hostname.startsWith('blog.') ? '/blog' : hostname.startsWith('ama.') ? '/ama' : null;
-if (legacy) {
-  const rest = pathname.replace(/^\/(blog|ama)(?=\/|$)/, '').replace(/\.html$/, '').replace(/^\/$/, '');
-  window.location.replace(`https://fahmidinsefa.com${legacy}${rest}${search}${hash}`);
-}
+// Old blog./ama. subdomain links are redirected by the inline script in index.html.
+const isLegacyHost = /^(blog|ama)\./.test(window.location.hostname);
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -18,7 +12,7 @@ if (!rootElement) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(
+if (!isLegacyHost) root.render(
   <React.StrictMode>
     <App />
   </React.StrictMode>
