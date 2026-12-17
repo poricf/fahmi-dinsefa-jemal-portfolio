@@ -6,24 +6,24 @@ date: Feb 6, 2026
 order: 3
 ---
 
-Amara is buying sneakers. They cost $49.99. She types her card number, clicks **Pay**, and the button spins.
+Reyan is buying sneakers. They cost $49.99. Reyan types in the card number, clicks **Pay**, and the button spins.
 
 And spins.
 
-So she clicks it again.
+So Reyan clicks it again.
 
-That second click is why payment systems are hard. A news feed that shows a post twice is a little embarrassing. A payment system that charges Amara twice is a refund, a chargeback, an angry email, and a merchant who stops trusting you.
+That second click is why payment systems are hard. A news feed that shows a post twice is a little embarrassing. A payment system that charges Reyan twice is a refund, a chargeback, an angry email, and a merchant who stops trusting you.
 
 Most system design problems are about scale. This one isn't, really. The traffic is modest next to a social feed. This one is about **being right when everything around you fails**: networks drop responses, servers crash halfway through, and the card network sometimes just doesn't answer. For every one of those moments the design needs a clear answer.
 
-So let's build something like Stripe and follow Amara's $49.99 all the way through it. I'm using Hello Interview's [delivery framework](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery) as the skeleton: requirements first, then a simple design, then the hard parts.
+So let's build something like Stripe and follow Reyan's $49.99 all the way through it. I'm using Hello Interview's [delivery framework](https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery) as the skeleton: requirements first, then a simple design, then the hard parts.
 
 # What Are We Building?
 
-A merchant (the sneaker shop) integrates with our API. Their customer (Amara) enters a card. We charge it through the card networks and tell the shop what happened. That gives four jobs:
+A merchant (the sneaker shop) integrates with our API. Their customer (Reyan) enters a card. We charge it through the card networks and tell the shop what happened. That gives four jobs:
 
 1. The shop can **create a payment**: an amount, a currency, a description. It gets back an id.
-2. Amara can **pay it with a card**, and we charge that card through the card network.
+2. Reyan can **pay it with a card**, and we charge that card through the card network.
 3. The shop can **check the status** of a payment at any time.
 4. The shop gets **notified** (webhooks) when a payment succeeds, fails or changes.
 
@@ -43,8 +43,8 @@ How well does it need to work? The rules here are stricter than usual:
 Before any boxes and arrows, here are the nouns:
 
 - **Merchant**: the sneaker shop. It has API keys and a webhook URL.
-- **Payment**: Amara's $49.99, with a status. (Stripe calls it a PaymentIntent.)
-- **PaymentMethod**: a token that stands in for her card. Never the card number itself.
+- **Payment**: Reyan's $49.99, with a status. (Stripe calls it a PaymentIntent.)
+- **PaymentMethod**: a token that stands in for Reyan's card. Never the card number itself.
 - **Attempt**: one try at charging the card. A payment can have several: declined, then retried with another card.
 - **Event**: "this payment succeeded". Events drive the webhooks.
 - **LedgerEntry**: a debit or credit in the books.
@@ -57,7 +57,7 @@ POST /v1/payments
   body: { amount: 4999, currency: "usd", description }
   -> { id: "pay_123", status: "requires_payment_method", client_secret }
 
-POST /v1/payment_methods            (called from Amara's browser)
+POST /v1/payment_methods            (called from Reyan's browser)
   body: { card number, expiry, cvc }
   -> { id: "pm_abc" }
 
@@ -78,11 +78,11 @@ Three small things that matter a lot:
 
 - The amount is **4999**, not 49.99. Money is an integer number of cents. Floating point and money don't mix: `0.1 + 0.2` is not `0.3`.
 - The merchant id comes from the **secret API key**, never from the request body. Otherwise one shop could read another shop's payments.
-- That `Idempotency-Key` header looks like decoration. It's actually what saves Amara from her double click. More on that soon.
+- That `Idempotency-Key` header looks like decoration. It's actually what saves Reyan from that double click. More on that soon.
 
 # Step 1: The Shop Creates a Payment
 
-Amara reaches checkout. The shop's server calls us: "I need $49.99."
+Reyan reaches checkout. The shop's server calls us: "I need $49.99."
 
 The request goes through an API gateway (it checks the API key, terminates TLS, applies rate limits) to a stateless Payment Service. That service inserts a row into Postgres with status `requires_payment_method` and returns `pay_123`.
 
@@ -109,11 +109,11 @@ WHERE id = 'pay_123' AND status = 'requires_payment_method';
 
 If someone else already moved the row, this updates zero rows and we know we lost the race. That one `AND status = ...` quietly prevents a whole family of bugs.
 
-# Step 2: Amara Types Her Card
+# Step 2: Reyan Types In the Card
 
-Here's the rule I'd set before drawing anything else: **the shop's servers and our main Payment Service never see Amara's card number.**
+Here's the rule I'd set before drawing anything else: **the shop's servers and our main Payment Service never see Reyan's card number.**
 
-The card form is ours, an iframe or our JavaScript SDK on the shop's page. When Amara types her card, her browser sends it straight to a **Card Vault**. The vault encrypts the card with keys held in an HSM or a cloud KMS, stores it, and hands back a token: `pm_abc`. The browser gives that token to the shop, and the shop calls `confirm` with it.
+The card form is ours, an iframe or our JavaScript SDK on the shop's page. When Reyan types in the card, the browser sends it straight to a **Card Vault**. The vault encrypts the card with keys held in an HSM or a cloud KMS, stores it, and hands back a token: `pm_abc`. The browser gives that token to the shop, and the shop calls `confirm` with it.
 
 ![The card goes straight to the vault in the PCI zone; everything else only ever sees a token](/blog/diagrams/payment-system-charge.svg)
 
@@ -134,13 +134,13 @@ Shops love to poll, so if reads pile up I'd serve them from a read replica and a
 
 # Step 4: Telling the Shop
 
-Amara's payment succeeded. The shop needs to know so it can ship her sneakers.
+Reyan's payment succeeded. The shop needs to know so it can ship the sneakers.
 
 The obvious version: update the row, then call the shop's webhook URL. It looks fine, and it's wrong in a sneaky way.
 
 The database commit and the HTTP call are **two separate things**, and the server can die between them:
 
-- Commit, then crash before the call: Amara paid, and the shop never hears about it. No sneakers.
+- Commit, then crash before the call: Reyan paid, and the shop never hears about it. No sneakers.
 - Call first, then the commit fails: we told the shop about a payment we never recorded.
 - And a slow shop server now slows down our payment path.
 
@@ -156,9 +156,9 @@ Here's everything we have so far:
 
 It works. Now let's break it.
 
-# Breaking It: Amara Double-Clicks
+# Breaking It: Reyan Double-Clicks
 
-Back to the spinning button. Amara clicks twice. Or the shop's server sends `confirm`, the response gets lost on the network, and its HTTP client retries. Either way, two requests arrive for the same purchase.
+Back to the spinning button. Reyan clicks twice. Or the shop's server sends `confirm`, the response gets lost on the network, and its HTTP client retries. Either way, two requests arrive for the same purchase.
 
 "Just tell shops not to retry" isn't an answer. Networks fail, and a shop that never retries loses real sales on every timeout. Retrying is correct. Our job is to make it **safe**.
 
@@ -190,7 +190,7 @@ The part people miss: the key must live in **the same Postgres shard and the sam
 
 And it doesn't stop at our door. When our adapter calls the processor, we send our Attempt id as the processor's idempotency reference, so if **we** retry, the processor dedupes too. **Every hop that can retry needs a key.**
 
-Amara's second click now gets back the same answer as her first, and she's charged once.
+Reyan's second click now gets back the same answer as the first, and Reyan is charged once.
 
 # Breaking It: The Network Goes Silent
 
@@ -198,13 +198,13 @@ This is my favourite part, because it's where payments are unlike almost any oth
 
 We send the authorization to the card network. Our timeout fires. No answer.
 
-Did her bank approve it? **We don't know.** The hold might already be on her card. Or not.
+Did Reyan's bank approve it? **We don't know.** The hold might already be on the card. Or not.
 
-The tempting move is to call it a failure. That's the worst thing we can do. The shop shows "payment declined", Amara tries again, and she's charged twice, because the first one actually went through.
+The tempting move is to call it a failure. That's the worst thing we can do. The shop shows "payment declined", Reyan tries again and gets charged twice, because the first one actually went through.
 
 The insight: a timeout is **not** a failure. It's a third answer, "I don't know". So the payment moves to `unknown` (the shop sees `processing`), and nothing moves forward until we find out.
 
-A **Reconciler** worker picks up `unknown` payments and asks the processor: "What happened to attempt X?" Most processors support a status lookup, or a safe retry with the same reference. If it was approved, the payment moves to `succeeded`. If the processor has no record, we can safely retry or fail it. If it stays unknown too long, we send a void so the hold drops off Amara's card.
+A **Reconciler** worker picks up `unknown` payments and asks the processor: "What happened to attempt X?" Most processors support a status lookup, or a safe retry with the same reference. If it was approved, the payment moves to `succeeded`. If the processor has no record, we can safely retry or fail it. If it stays unknown too long, we send a void so the hold drops off Reyan's card.
 
 Lookups catch most cases. But the final truth about money is the processor's **settlement file**: a daily report of everything that actually settled. A batch job loads it and matches every line against our payments and our ledger. Anything that shows up on one side but not the other, or with a different amount, becomes a ticket for a human or an automatic fix.
 
@@ -230,7 +230,7 @@ Imagine card numbers sitting in the `payments` table, encrypted or not. Every se
 
 Putting cards in a separate encrypted database helps. But if the Payment Service still decrypts cards to send them to the processor, it's still in scope, along with everything it logs.
 
-What we already built is the real answer: **tokenize at the edge.** The card goes from Amara's browser straight to the vault. Only the vault can decrypt it, and only the PSP Adapter can ask for that. Both live in an isolated network with strict access, audit logs, and envelope encryption: a data key per record, wrapped by a master key in the HSM. Everyone else sees `pm_abc` and maybe the last four digits. The CVC is never stored at all; it passes through once for authorization.
+What we already built is the real answer: **tokenize at the edge.** The card goes from Reyan's browser straight to the vault. Only the vault can decrypt it, and only the PSP Adapter can ask for that. Both live in an isolated network with strict access, audit logs, and envelope encryption: a data key per record, wrapped by a master key in the HSM. Everyone else sees `pm_abc` and maybe the last four digits. The CVC is never stored at all; it passes through once for authorization.
 
 That's half the reason Stripe exists: shops get to never touch card data.
 
@@ -240,7 +240,7 @@ A `status` column tells you what happened to one payment. It doesn't tell financ
 
 Summing up payments works until refunds, partial captures, fees, currency conversion and disputes show up. Then every report is a different query with different bugs, and when a number is wrong there's no trail to follow.
 
-So we keep books the way accountants have for centuries: a **double-entry ledger**. Every money movement is a set of entries that add up to zero. Amara's $49.99 with a $1.75 fee becomes:
+So we keep books the way accountants have for centuries: a **double-entry ledger**. Every money movement is a set of entries that add up to zero. Reyan's $49.99 with a $1.75 fee becomes:
 
 ```text
 debit   processor_receivable   4999
@@ -254,14 +254,14 @@ Entries are append-only. A mistake is fixed with new reversing entries, never by
 
 That gives us something we can check all day long: all entries sum to zero, and each account's balance is the sum of its entries. If either check fails, something is broken and we know where to start looking. The settlement-file job then checks `processor_receivable` against what the processor actually paid us.
 
-# Where Amara's $49.99 Ended Up
+# Where Reyan's $49.99 Ended Up
 
 One purchase, and here's everything that protected it:
 
-- Her **double click** hit an idempotency key and got the same answer twice.
-- Her **card number** went only to the vault. The shop never saw it.
+- The **double click** hit an idempotency key and got the same answer twice.
+- The **card number** went only to the vault. The shop never saw it.
 - The **"success"** and its event were written in one transaction, so the shop was guaranteed to hear about it.
-- If the card network had **gone silent**, she'd have been `unknown`, not "declined", until a reconciler found out the truth.
+- If the card network had **gone silent**, the payment would have been `unknown`, not "declined", until a reconciler found out the truth.
 - The shop's **webhook** was retried, signed and deduplicated.
 - And the **ledger** knows where every one of those 4,999 cents went.
 
