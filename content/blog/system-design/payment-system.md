@@ -29,62 +29,90 @@ A merchant (the sneaker shop) integrates with our API. Their customer (Reyan) en
 
 What I'm leaving out: refunds, disputes, payouts to the shop's bank account, subscriptions, currency conversion, and real fraud scoring. They all plug into the same design later.
 
-How well does it need to work? The rules here are stricter than usual:
+Now the part that makes payments different from most apps. Usually "pretty reliable" is good enough. Here, every rule below exists because breaking it hurts a real person.
 
-- **Never charge twice, never lose a payment.** If I have to choose between an error and a guess, I return the error. Anything that moves money is **strongly consistent**: once a write succeeds, every later read sees it, no exceptions. Just checking a payment's status is allowed to be a second or so out of date.
-- **Keep everything forever.** Every state change and every cent is recorded, because finance and regulators will ask what happened years from now.
-- **Touch card numbers as little as possible.** Visa, Mastercard and the other card brands wrote a security standard called [PCI DSS](https://www.pcisecuritystandards.org/) (Payment Card Industry Data Security Standard). Any company that stores, processes or even just passes along card numbers has to follow it: encryption, network isolation, access logs, yearly audits. Every server, database and log that touches a raw card number is "in scope", which means it gets audited. So the fewer places card numbers go, the cheaper and safer everything is.
-- **Scale:** about 10,000 payment attempts per second on a big shopping day. That's too many writes for one Postgres server, but we can split the data across several servers by payment or merchant.
-- **Speed:** our own overhead under about 200 ms. The card network round trip takes a second or two and we can't change that.
-- **Availability:** 99.99% for the API, which is under an hour of downtime a year. When we're down, nobody can take money.
+**Reyan never pays twice, and no payment ever vanishes.** Picture the app saying "failed" while the money left Reyan's account anyway. Or the shop never finding out Reyan paid, so the sneakers never ship. So when our system isn't sure what happened, it answers "error" instead of guessing. Engineers call this being **strongly consistent**: once we record a payment, everyone who looks afterwards sees exactly the same thing. (The one place we relax: if the shop only wants to peek at a status, being a second behind is fine.)
+
+**Nothing is ever deleted.** Three years from now, Reyan disputes the charge, or a tax auditor asks about it. We have to be able to show every step that payment went through. So we record every change and never erase anything.
+
+**Card numbers stay locked in one room.** A stolen card number is basically cash for a criminal. So Visa, Mastercard and the other card brands wrote a security rulebook called [PCI DSS](https://www.pcisecuritystandards.org/) (Payment Card Industry Data Security Standard). Any company that stores, processes or even just passes along card numbers must follow it: encryption, locked-down networks, access logs, a yearly audit. Every computer that ever sees a raw card number gets audited. That's what people mean by being "in scope". So our plan is simple: let as few machines as possible ever see one.
+
+**Black Friday can't break us.** On the biggest shopping days we might see around 10,000 payment attempts every second. A single Postgres database server can't keep up with that many writes, so we'll have to split the data across several. (How, in Step 1.)
+
+**We can't be the slow part.** The bank takes a second or two to answer, and nobody can speed that up. But our own code should add less than 200 milliseconds on top.
+
+**We basically never go down.** The target is 99.99% uptime, which is under an hour of downtime in a whole year. When a payment system is down, every shop using it stops making money at the same moment.
 
 # The Pieces and the API
 
-Before any boxes and arrows, here are the nouns:
+Let's name the things we'll be moving around. Each one is something from Reyan's story:
 
-- **Merchant**: the sneaker shop. It has API keys and a webhook URL.
-- **Payment**: Reyan's $49.99, with a status. (Stripe calls it a PaymentIntent.)
-- **PaymentMethod**: a token that stands in for Reyan's card. Never the card number itself.
-- **Attempt**: one try at charging the card. A payment can have several: declined, then retried with another card.
-- **Event**: "this payment succeeded". Events drive the webhooks.
-- **LedgerEntry**: a debit or credit in the books.
+- **Merchant**: the sneaker shop. It gets a secret API key (basically a password its server sends with every request) and gives us a webhook URL where we can reach it.
+- **Payment**: Reyan's $49.99 and its status, like "waiting for a card" or "succeeded". (Stripe calls this a PaymentIntent.)
+- **PaymentMethod**: a stand-in for Reyan's card. Step 2 explains why the real card number never travels around.
+- **Attempt**: one try at charging the card. If the first card is declined and Reyan tries another one, that's one payment with two attempts.
+- **Event**: a note that something happened, like "payment succeeded". These are what we send to the shop.
+- **LedgerEntry**: one line in our accounting books. More on that near the end.
 
-And the API:
+Now the API, in the order things happen at checkout.
+
+**1. The shop asks us to start a payment.** Reyan clicks checkout, and the shop's server calls us:
 
 ```text
 POST /v1/payments
-  headers: Idempotency-Key: <uuid>
-  body: { amount: 4999, currency: "usd", description }
-  -> { id: "pay_123", status: "requires_payment_method", client_secret }
-
-POST /v1/payment_methods            (called from Reyan's browser)
-  body: { card number, expiry, cvc }
-  -> { id: "pm_abc" }
-
-POST /v1/payments/{id}/confirm
-  headers: Idempotency-Key: <uuid>
-  body: { payment_method: "pm_abc" }
-  -> { id, status: "processing" | "succeeded" | "failed" }
-
-GET  /v1/payments/{id}
-  -> { id, amount, currency, status, last_error }
-
-Webhook (we call the shop):
-POST https://merchant.example/webhooks
-  body: { event_id, type: "payment.succeeded", data: { payment } }
+  body: { amount: 4999, currency: "usd", description: "Sneakers" }
+  -> { id: "pay_123", status: "requires_payment_method" }
 ```
 
-Three small things that matter a lot:
+Wait, 4999? Yes. Money is always stored as a whole number of cents. Computers store decimals like 49.99 only approximately, so tiny errors creep in: in most languages `0.1 + 0.2` gives `0.30000000000000004`. That's harmless in a game and a disaster in a bank. Cents are whole numbers, and whole numbers are exact.
 
-- The amount is **4999**, not 49.99. Money is an integer number of cents. Floating point and money don't mix: `0.1 + 0.2` is not `0.3`.
-- The merchant id comes from the **secret API key**, never from the request body. Otherwise one shop could read another shop's payments.
-- That `Idempotency-Key` header looks like decoration. It's actually what saves Reyan from that double click. More on that soon.
+Also notice the request never says which shop is calling. We know that from the secret API key the shop sends along. If we trusted a "merchant id" written in the body, any shop could type in another shop's id and read its payments.
+
+**2. Reyan's browser sends the card.** This call comes straight from Reyan's browser, not from the shop:
+
+```text
+POST /v1/payment_methods
+  body: { number, expiry, cvc }
+  -> { id: "pm_abc" }
+```
+
+We get back `pm_abc`, a stand-in for the card. Step 2 explains why that matters so much.
+
+**3. The shop says "charge it".**
+
+```text
+POST /v1/payments/pay_123/confirm
+  body: { payment_method: "pm_abc" }
+  -> { id: "pay_123", status: "processing" | "succeeded" | "failed" }
+```
+
+**4. The shop can ask how it's going, any time.**
+
+```text
+GET /v1/payments/pay_123
+  -> { id, amount, currency, status, last_error }
+```
+
+**5. We tell the shop when something changes**, by calling its webhook URL:
+
+```text
+POST https://sneakershop.example/webhooks
+  body: { event_id: "evt_1", type: "payment.succeeded", data: { payment } }
+```
+
+**One more thing about calls 1 and 3.** Remember Reyan's double click? If call 3 arrives twice, we might charge twice. So the shop also sends a header called `Idempotency-Key` with those calls. It's just a unique label for this one purchase:
+
+```text
+Idempotency-Key: order-8812
+```
+
+Think of it like a receipt number. If a request shows up with a receipt number we've already handled, we know it's a repeat, not a new purchase, and we don't charge again. "Idempotent" is the fancy word for "doing it twice has the same effect as doing it once". Pressing an elevator button is idempotent: press it five times, one elevator comes. Ordering a pizza isn't. We want "charge Reyan" to behave like the elevator button. There's a whole section on how this works later on.
 
 # Step 1: The Shop Creates a Payment
 
 Reyan reaches checkout. The shop's server calls us: "I need $49.99."
 
-The request first hits an **API gateway**, the front door for every request. It checks the API key, handles HTTPS encryption so the services behind it don't have to, and enforces rate limits (no shop can flood us with requests). Then it passes the request to the **Payment Service**. That service is stateless: it keeps nothing in memory between requests, so we can run as many copies as we like behind the gateway. That service inserts a row into Postgres with status `requires_payment_method` and returns `pay_123`.
+The request first hits an **API gateway**, the front door for every request. It checks the API key, handles HTTPS encryption so the services behind it don't have to, and enforces rate limits (no shop can flood us with requests). Then it passes the request to the **Payment Service**. That service is stateless: it keeps nothing in memory between requests, so we can run as many copies as we like behind the gateway. It inserts a row into Postgres with status `requires_payment_method` and returns `pay_123`.
 
 ![The shop creates a payment: gateway, Payment Service, one row in Postgres](/blog/diagrams/payment-system-create.svg)
 
@@ -174,9 +202,9 @@ Back to the spinning button. Reyan clicks twice. Or the shop's server sends `con
 
 Our conditional update already helps a little. The second `confirm` finds the payment already in `processing` and does nothing. But if the shop retries **creating** the payment, we get two payments, and they might both get confirmed.
 
-The real fix is **idempotency keys**. "Idempotent" means doing something twice has the same effect as doing it once. Pressing an elevator button is idempotent; ordering a pizza isn't. We want "charge Reyan" to behave like the elevator button.
+The real fix is that `Idempotency-Key` header from the API section: the receipt number that makes "charge Reyan" work like an elevator button. Here is how it actually works.
 
-The shop generates one unique key per order (a random UUID) and sends it with every write. We store it with a unique constraint, so the database itself refuses a second row with the same key:
+The shop makes up one unique key per purchase (any unique string; many shops use a random UUID) and sends it with every write. We store it with a unique constraint, so the database itself refuses a second row with the same key:
 
 ```sql
 CREATE TABLE idempotency_keys (
