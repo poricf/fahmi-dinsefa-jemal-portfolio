@@ -1,0 +1,126 @@
+{
+  "groups": [
+    {
+      "label": "Write path (async)",
+      "x": 20,
+      "y": 20,
+      "w": 960,
+      "h": 190
+    },
+    {
+      "label": "Read path",
+      "x": 20,
+      "y": 240,
+      "w": 960,
+      "h": 190
+    }
+  ],
+  "nodes": [
+    {
+      "id": "post",
+      "label": "Post Service",
+      "kind": "service",
+      "x": 50,
+      "y": 90
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka\npost.created",
+      "kind": "queue",
+      "x": 280,
+      "y": 84
+    },
+    {
+      "id": "fan",
+      "label": "Fan-out Workers\nconsumer group",
+      "kind": "worker",
+      "x": 520,
+      "y": 84
+    },
+    {
+      "id": "follows",
+      "label": "Follows\nGSI followee",
+      "kind": "db",
+      "x": 790,
+      "y": 74,
+      "w": 160,
+      "h": 78
+    },
+    {
+      "id": "client",
+      "label": "Client",
+      "kind": "client",
+      "x": 40,
+      "y": 320
+    },
+    {
+      "id": "feed",
+      "label": "Feed Service",
+      "kind": "service",
+      "x": 270,
+      "y": 320
+    },
+    {
+      "id": "cache",
+      "label": "Feed Cache\nRedis: feed:{user_id}",
+      "kind": "cache",
+      "x": 498,
+      "y": 314
+    },
+    {
+      "id": "posts",
+      "label": "Posts\ncache + DynamoDB",
+      "kind": "db",
+      "x": 790,
+      "y": 304,
+      "w": 160,
+      "h": 78
+    }
+  ],
+  "edges": [
+    {
+      "from": "post",
+      "to": "kafka",
+      "label": "publish"
+    },
+    {
+      "from": "kafka",
+      "to": "fan"
+    },
+    {
+      "from": "fan",
+      "to": "follows",
+      "label": "followers"
+    },
+    {
+      "from": "fan",
+      "to": "cache",
+      "label": "ZADD post_id\nper follower"
+    },
+    {
+      "from": "client",
+      "to": "feed",
+      "label": "GET /feed"
+    },
+    {
+      "from": "feed",
+      "to": "cache",
+      "label": "ids"
+    },
+    {
+      "from": "feed",
+      "to": "posts",
+      "label": "hydrate (batch get)",
+      "via": [
+        [
+          335,
+          410
+        ],
+        [
+          870,
+          410
+        ]
+      ]
+    }
+  ]
+}

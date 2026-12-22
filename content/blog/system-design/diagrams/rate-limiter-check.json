@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    { "id": "client", "label": "API Clients\napps, scripts, partners", "kind": "client", "x": 20, "y": 160 },
+    { "id": "gw", "label": "API Gateway\nrate limiter middleware", "kind": "gateway", "x": 400, "y": 160 },
+    { "id": "svc", "label": "Backend Services\norders, search, ...", "kind": "service", "x": 780, "y": 160, "w": 180 },
+    { "id": "redis", "label": "Redis\ncounter per key", "kind": "cache", "x": 426, "y": 340 }
+  ],
+  "edges": [
+    { "from": "client", "to": "gw", "label": "request\n+ API key / IP" },
+    { "from": "gw", "to": "svc", "label": "allowed" },
+    { "from": "gw", "to": "redis", "label": "check + count\n(one round trip)", "both": true }
+  ],
+  "notes": [
+    { "text": "key = rule id + client id, e.g. rl:search:key_9f2", "x": 20, "y": 60 },
+    { "text": "every gateway instance shares the same counters", "x": 20, "y": 80 }
+  ]
+}

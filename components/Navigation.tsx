@@ -1,13 +1,14 @@
 import React from 'react';
-import { NavItem, SectionType } from '../types';
-import { useLocation } from 'wouter';
+import { SectionType } from '../types';
+import { Link, useLocation } from 'wouter';
+import { ArrowUpRight } from 'lucide-react';
 
 interface NavigationProps {
   activeSection: string;
   onSelect: (section: string) => void;
 }
 
-const navItems: { id: string, label: string, isRoute?: boolean, subdomain?: 'blog' | 'ama' }[] = [
+const navItems: { id: string; label: string; href?: string }[] = [
   { id: SectionType.INTRO, label: 'Home' },
   { id: SectionType.EXPERIENCE, label: 'Experience' },
   { id: SectionType.PROJECTS, label: 'Projects' },
@@ -17,37 +18,28 @@ const navItems: { id: string, label: string, isRoute?: boolean, subdomain?: 'blo
   { id: SectionType.ACHIEVEMENTS, label: 'Honors' },
   { id: SectionType.MENTORSHIP, label: 'Mentorship' },
   { id: SectionType.CONTACT, label: 'Contact' },
-  { id: '/blog', label: 'Blog', isRoute: true, subdomain: 'blog' },
-  { id: '/ama', label: 'AMA', isRoute: true, subdomain: 'ama' },
+  // Their own pages, not sections of this one
+  { id: 'blog', label: 'Blog', href: '/blog' },
+  { id: 'ama', label: 'AMA', href: '/ama' },
 ];
 
-const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
-const currentSubdomain: 'blog' | 'ama' | 'main' = hostname.startsWith('blog.')
-  ? 'blog'
-  : hostname.startsWith('ama.')
-  ? 'ama'
-  : 'main';
-
-const SUBDOMAIN_URLS: Record<'blog' | 'ama', string> = {
-  blog: 'https://blog.fahmidinsefa.com',
-  ama: 'https://ama.fahmidinsefa.com',
-};
-const MAIN_SITE_URL = 'https://fahmidinsefa.com';
+// Sections scroll within the home page (a button); Blog/AMA are pages (a real link)
+const NavEntry: React.FC<{ href?: string; onClick: () => void; className: string; children: React.ReactNode }> = ({
+  href,
+  onClick,
+  className,
+  children,
+}) =>
+  href ? (
+    <Link href={href} className={className}>{children}</Link>
+  ) : (
+    <button onClick={onClick} className={className}>{children}</button>
+  );
 
 export const Navigation: React.FC<NavigationProps> = ({ activeSection, onSelect }) => {
   const [location, setLocation] = useLocation();
 
   const handleSelect = (item: typeof navItems[0]) => {
-    if (item.isRoute && item.subdomain) {
-      // Blog/AMA each live on their own subdomain, so this is a real cross-domain navigation.
-      if (currentSubdomain !== item.subdomain) window.location.href = SUBDOMAIN_URLS[item.subdomain];
-      return;
-    }
-    if (currentSubdomain !== 'main') {
-      // Sections only exist on the main site; send the browser there.
-      window.location.href = MAIN_SITE_URL;
-      return;
-    }
     if (location !== '/') {
       setLocation('/');
       // Need a slight delay to allow rendering the home page before scrolling
@@ -63,15 +55,10 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, onSelect 
       <div className="absolute left-[5px] top-4 bottom-4 w-px bg-void-border z-0"></div>
 
       {navItems.map((item) => {
-        const isActive = item.subdomain
-          ? currentSubdomain === item.subdomain
-          : (currentSubdomain === 'main' && location === '/' && activeSection === item.id);
+        const isActive = !item.href && location === '/' && activeSection === item.id;
+        const className = 'group relative flex items-center space-x-4 py-2 z-10 w-full text-left focus:outline-none';
         return (
-          <button
-            key={item.id}
-            onClick={() => handleSelect(item)}
-            className="group relative flex items-center space-x-4 py-2 z-10 w-full text-left focus:outline-none"
-          >
+          <NavEntry key={item.id} href={item.href} onClick={() => handleSelect(item)} className={className}>
             <div className={`
               w-[11px] h-[11px] rounded-full border-2 transition-all duration-300 flex items-center justify-center bg-void
               ${isActive ? 'border-signal scale-110' : 'border-void-border group-hover:border-zinc-500'}
@@ -85,7 +72,10 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, onSelect 
             `}>
               {item.label}
             </span>
-          </button>
+            {item.href && (
+              <ArrowUpRight size={12} className="text-zinc-600 group-hover:text-signal transition-colors" />
+            )}
+          </NavEntry>
         );
       })}
     </nav>

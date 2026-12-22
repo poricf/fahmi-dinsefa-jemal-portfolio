@@ -50,6 +50,7 @@ export interface ProjectItem {
   repo?: string;
   category?: 'System' | 'Web' | 'AI' | 'Mobile' | 'Blockchain';
   featured?: boolean;
+  writeup?: string; // a blog post about building it, e.g. /blog/...
 }
 
 export interface SkillCategory {

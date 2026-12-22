@@ -28,3 +28,8 @@ firebase-applet-config.json
 *.njsproj
 *.sln
 *.sw?
+.dev.vars
+.wrangler/
+
+# generated from content/blog/system-design/diagrams by scripts/diagrams.ts
+public/blog/diagrams/

@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    { "id": "merchant", "label": "Merchant Server\nsecret API key", "kind": "client", "x": 20, "y": 60 },
+    { "id": "gw", "label": "API Gateway\nauth, rate limit", "kind": "gateway", "x": 330, "y": 60 },
+    { "id": "svc", "label": "Payment Service\nstateless", "kind": "service", "x": 640, "y": 60 },
+    { "id": "db", "label": "Payments DB\nPostgres", "kind": "db", "x": 648, "y": 250 }
+  ],
+  "edges": [
+    { "from": "merchant", "to": "gw", "label": "create / get", "both": true },
+    { "from": "gw", "to": "svc", "label": "merchant_id", "both": true },
+    { "from": "svc", "to": "db", "label": "INSERT / SELECT\npayment_intent", "both": true }
+  ],
+  "notes": [
+    { "text": "status starts as requires_payment_method", "x": 20, "y": 230 },
+    { "text": "amount in minor units (cents), never floats", "x": 20, "y": 252 }
+  ]
+}

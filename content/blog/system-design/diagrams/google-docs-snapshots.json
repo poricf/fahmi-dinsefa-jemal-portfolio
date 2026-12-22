@@ -1,0 +1,17 @@
+{
+  "nodes": [
+    { "id": "svc", "label": "Collab Server\nWebSocket + OT", "kind": "service", "x": 30, "y": 160 },
+    { "id": "ops", "label": "Operations Log\nCassandra", "kind": "db", "x": 360, "y": 40 },
+    { "id": "snap", "label": "Snapshots\nS3", "kind": "blob", "x": 360, "y": 290 },
+    { "id": "worker", "label": "Compaction Worker\nevery N ops", "kind": "worker", "x": 680, "y": 160 }
+  ],
+  "edges": [
+    { "from": "svc", "to": "ops", "label": "append op" },
+    { "from": "snap", "to": "svc", "label": "load snapshot", "dashed": true },
+    { "from": "ops", "to": "worker", "label": "ops since\nlast snapshot" },
+    { "from": "worker", "to": "snap", "label": "write v1200" }
+  ],
+  "notes": [
+    { "text": "open = snapshot + ops after it", "x": 30, "y": 410 }
+  ]
+}
