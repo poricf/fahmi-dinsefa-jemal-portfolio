@@ -19,7 +19,7 @@ export const IntroSection: React.FC = () => {
             className="w-32 h-32 md:w-36 md:h-36 rounded-full object-cover border border-zinc-800 shadow-xl shrink-0 grayscale hover:grayscale-0 transition-all duration-500"
           />
           <div className="text-center md:text-left">
-            <h1 className="text-5xl md:text-7xl font-bold text-white mb-2 tracking-tight">
+            <h1 className="text-[2.5rem] leading-tight md:text-7xl md:leading-none font-bold text-white mb-2 tracking-tight">
               Hi, I'm Fahmi.
             </h1>
 
@@ -42,7 +42,7 @@ export const IntroSection: React.FC = () => {
           ))}
         </ul>
 
-        <div className="mt-12 bg-zinc-900/30 border border-zinc-800 p-6 rounded-sm font-mono text-xs md:text-sm">
+        <div className="mt-10 md:mt-12 bg-zinc-900/30 border border-zinc-800 p-5 md:p-6 rounded-sm font-mono text-xs md:text-sm">
            <div className="grid grid-cols-1 sm:grid-cols-2 gap-y-3 gap-x-8">
               <div className="flex gap-4">
                  <span className="text-zinc-500 w-20 shrink-0">Focus</span>
@@ -59,20 +59,20 @@ export const IntroSection: React.FC = () => {
            </div>
         </div>
         
-        <div className="mt-8 flex flex-wrap gap-4">
-           <a href="mailto:fahmidinsefa@gmail.com" className="flex items-center gap-2 text-zinc-500 hover:text-signal transition-colors text-sm font-mono px-4 py-2 border border-zinc-800 rounded-sm hover:border-signal/50">
+        <div className="mt-8 grid grid-cols-2 sm:flex sm:flex-wrap gap-2 md:gap-4">
+           <a href="mailto:fahmidinsefa@gmail.com" className="flex items-center gap-2 text-zinc-500 hover:text-signal transition-colors text-sm font-mono px-4 py-3 md:py-2 border border-zinc-800 rounded-sm hover:border-signal/50">
               <Mail size={14} />
               <span>Email</span>
            </a>
-           <a href="https://github.com/poricf" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors text-sm font-mono px-4 py-2 hover:bg-zinc-800/50 rounded-sm">
+           <a href="https://github.com/poricf" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-zinc-500 hover:text-white transition-colors text-sm font-mono px-4 py-3 md:py-2 hover:bg-zinc-800/50 rounded-sm">
               <Github size={14} />
               <span>GitHub</span>
            </a>
-           <a href="https://linkedin.com/in/porcif" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-zinc-500 hover:text-blue-400 transition-colors text-sm font-mono px-4 py-2 hover:bg-zinc-800/50 rounded-sm">
+           <a href="https://linkedin.com/in/porcif" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-zinc-500 hover:text-blue-400 transition-colors text-sm font-mono px-4 py-3 md:py-2 hover:bg-zinc-800/50 rounded-sm">
               <Linkedin size={14} />
               <span>LinkedIn</span>
            </a>
-           <a href="https://t.me/fahmi_dinsefa" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-zinc-500 hover:text-blue-400 transition-colors text-sm font-mono px-4 py-2 hover:bg-zinc-800/50 rounded-sm">
+           <a href="https://t.me/fahmi_dinsefa" target="_blank" rel="noreferrer" className="flex items-center gap-2 text-zinc-500 hover:text-blue-400 transition-colors text-sm font-mono px-4 py-3 md:py-2 hover:bg-zinc-800/50 rounded-sm">
               <Send size={14} />
               <span>Telegram</span>
            </a>

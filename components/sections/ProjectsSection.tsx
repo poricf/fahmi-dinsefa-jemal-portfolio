@@ -15,17 +15,17 @@ export const ProjectsSection: React.FC = () => {
 
   return (
     <div className="max-w-5xl">
-      <div className="mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-zinc-800 pb-4">
+      <div className="mb-8 md:mb-12 flex flex-col md:flex-row md:items-center justify-between gap-6 border-b border-zinc-800 pb-4">
         <h2 className="text-2xl font-light text-white">Projects</h2>
-        <div className="flex gap-1 bg-void-surface p-1 rounded-sm border border-void-border">
+        <div className="flex flex-wrap gap-1 bg-void-surface p-1 rounded-sm border border-void-border">
           {categories.map(cat => (
             <button
               key={cat}
               onClick={() => setFilter(cat)}
-              className={`px-3 py-1 text-[10px] font-mono uppercase tracking-wider transition-all rounded-sm
+              className={`flex-auto md:flex-none px-2 md:px-3 py-3 md:py-1 text-[11px] md:text-[10px] font-mono uppercase md:tracking-wider transition-all rounded-sm
                 ${filter === cat 
                   ? 'bg-zinc-800 text-white shadow-sm' 
-                  : 'text-zinc-600 hover:text-zinc-400'
+                  : 'text-zinc-500 md:text-zinc-600 hover:text-zinc-400'
                 }`}
             >
               {cat}
@@ -36,7 +36,7 @@ export const ProjectsSection: React.FC = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
         {filteredProjects.map((project, idx) => (
-          <div key={idx} className="group relative bg-void-surface border border-void-border p-6 min-h-[240px] flex flex-col justify-between hover:bg-zinc-900 transition-colors">
+          <div key={idx} className="group relative bg-void-surface border border-void-border p-5 md:p-6 md:min-h-[240px] flex flex-col justify-between hover:bg-zinc-900 transition-colors">
             {/* Corner Brackets on Hover */}
             <div className="corner-bracket tl"></div>
             <div className="corner-bracket tr"></div>
@@ -49,9 +49,9 @@ export const ProjectsSection: React.FC = () => {
                     <Terminal size={14} className="text-signal"/>
                     <span className="font-mono text-[10px] text-zinc-500 uppercase tracking-widest">{project.category}</span>
                  </div>
-                 <div className="flex gap-3 text-zinc-500">
-                    {project.repo && <a href={project.repo} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`} className="hover:text-white transition-colors"><Github size={16}/></a>}
-                    {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title}`} className="hover:text-white transition-colors"><ArrowUpRight size={16}/></a>}
+                 <div className="flex md:gap-3 text-zinc-500 -m-3 md:m-0">
+                    {project.repo && <a href={project.repo} target="_blank" rel="noopener noreferrer" aria-label={`${project.title} source code`} className="p-3 md:p-0 hover:text-white transition-colors"><Github size={16}/></a>}
+                    {project.link && <a href={project.link} target="_blank" rel="noopener noreferrer" aria-label={`Open ${project.title}`} className="p-3 md:p-0 hover:text-white transition-colors"><ArrowUpRight size={16}/></a>}
                  </div>
               </div>
               
@@ -67,7 +67,7 @@ export const ProjectsSection: React.FC = () => {
                 {project.description}
               </p>
               {project.writeup && (
-                <Link href={project.writeup} className="inline-flex items-center gap-2 mb-4 font-mono text-xs text-signal hover:text-white transition-colors">
+                <Link href={project.writeup} className="inline-flex items-center gap-2 py-3 md:py-0 mb-1 md:mb-4 font-mono text-xs text-signal hover:text-white transition-colors">
                   <BookOpen size={12} /> Read the build log
                 </Link>
               )}
@@ -75,7 +75,7 @@ export const ProjectsSection: React.FC = () => {
 
             <div className="flex flex-wrap gap-x-3 gap-y-2 mt-auto pt-4 border-t border-zinc-800/50">
               {project.tech.map((tech) => (
-                <span key={tech} className="text-[10px] font-mono text-zinc-600 group-hover:text-signal transition-colors">
+                <span key={tech} className="text-[11px] md:text-[10px] font-mono text-zinc-500 md:text-zinc-600 group-hover:text-signal transition-colors">
                   {tech}
                 </span>
               ))}

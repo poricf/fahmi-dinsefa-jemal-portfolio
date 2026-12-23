@@ -19,13 +19,13 @@ import { useSeo } from './seo';
 import { Menu, X, Github, Linkedin, Twitter, Send } from 'lucide-react';
 
 const HomePage = () => (
-  <div className="max-w-4xl mx-auto px-6 py-12 md:py-24 space-y-48">
-    <section id={SectionType.INTRO} className="min-h-[80vh] flex flex-col justify-center scroll-mt-24">
+  <div className="max-w-4xl mx-auto px-5 md:px-6 py-10 md:py-24 space-y-24 md:space-y-48">
+    <section id={SectionType.INTRO} className="md:min-h-[80vh] flex flex-col justify-center scroll-mt-24">
       <IntroSection />
     </section>
     
     <section id={SectionType.EXPERIENCE} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">01</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Experience</span>
@@ -34,7 +34,7 @@ const HomePage = () => (
     </section>
 
     <section id={SectionType.PROJECTS} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">02</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Projects</span>
@@ -43,7 +43,7 @@ const HomePage = () => (
     </section>
 
     <section id={SectionType.EDUCATION} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">03</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Education</span>
@@ -52,7 +52,7 @@ const HomePage = () => (
     </section>
 
     <section id={SectionType.ALGORITHMS} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">04</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">CP</span>
@@ -61,7 +61,7 @@ const HomePage = () => (
     </section>
 
     <section id={SectionType.SYSTEMS} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">05</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Skills</span>
@@ -70,7 +70,7 @@ const HomePage = () => (
     </section>
 
     <section id={SectionType.ACHIEVEMENTS} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">06</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Honors</span>
@@ -79,7 +79,7 @@ const HomePage = () => (
     </section>
 
     <section id={SectionType.MENTORSHIP} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">07</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Mentorship</span>
@@ -88,7 +88,7 @@ const HomePage = () => (
     </section>
 
     <section id={SectionType.CONTACT} className="scroll-mt-24">
-      <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="mb-6 md:mb-12 flex items-center gap-4 opacity-50">
         <span className="font-mono text-xs text-signal">08</span>
         <div className="h-px bg-zinc-800 w-16"></div>
         <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Contact</span>
@@ -97,7 +97,7 @@ const HomePage = () => (
     </section>
 
     {/* Footer Mark */}
-    <div className="mt-32 pt-12 border-t border-void-border flex justify-between items-end font-mono text-[10px] text-zinc-500">
+    <div className="mt-20 md:mt-32 pt-8 pb-12 md:pt-12 md:pb-0 border-t border-void-border flex justify-between items-end font-mono text-[10px] text-zinc-500">
       <div>
           <p>© {new Date().getFullYear()} FAHMI DINSEFA</p>
       </div>
@@ -145,9 +145,23 @@ function PortfolioLayout() {
     return () => observer.disconnect();
   }, [location]);
 
+  // Keep the page still behind the open menu, and close it if the screen grows to desktop size
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const desktop = window.matchMedia('(min-width: 768px)');
+    const close = () => setIsMobileMenuOpen(false);
+    desktop.addEventListener('change', close);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.body.style.overflow = '';
+    };
+  }, [isMobileMenuOpen]);
+
   const handleNavSelect = (section: string) => {
     setActiveSection(section);
     setIsMobileMenuOpen(false);
+    document.body.style.overflow = ''; // release the menu's scroll lock before scrolling
     const element = document.getElementById(section);
     if (element) {
       element.scrollIntoView({ behavior: 'smooth' });
@@ -159,7 +173,7 @@ function PortfolioLayout() {
       <div className="bg-noise"></div>
       
       {/* Top Status Bar (Mobile & Desktop) */}
-      <div className="fixed top-0 left-0 right-0 h-12 border-b border-void-border bg-void/80 backdrop-blur-sm z-50 flex items-center justify-between px-6">
+      <div className="fixed top-0 left-0 right-0 h-12 border-b border-void-border bg-void/80 backdrop-blur-sm z-50 flex items-center justify-between px-5 md:px-6">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-4 select-none">
             <div className="w-2 h-2 bg-signal rounded-full animate-pulse"></div>
@@ -167,8 +181,13 @@ function PortfolioLayout() {
           </div>
         </div>
         <div className="flex items-center gap-4 md:hidden">
-           <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
-             {isMobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+           <button
+             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+             aria-label={isMobileMenuOpen ? 'Close menu' : 'Open menu'}
+             aria-expanded={isMobileMenuOpen}
+             className="w-11 h-11 -mr-3 flex items-center justify-center text-zinc-300"
+           >
+             {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
            </button>
         </div>
         <div className="hidden md:flex items-center gap-6 font-mono text-[10px] text-zinc-600">
@@ -176,12 +195,21 @@ function PortfolioLayout() {
       </div>
 
       <div className="flex pt-12 min-h-screen">
+        {/* Tap outside the open menu to close it (mobile) */}
+        {isMobileMenuOpen && (
+          <div
+            aria-hidden="true"
+            onClick={() => setIsMobileMenuOpen(false)}
+            className="fixed inset-0 z-30 bg-black/60 md:hidden"
+          ></div>
+        )}
+
         {/* Left Sidebar (Console Navigation) */}
         <aside className={`
-          fixed inset-y-0 left-0 w-64 bg-void border-r border-void-border z-40 transform transition-transform duration-300 pt-12 md:translate-x-0
-          ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'}
+          fixed inset-y-0 left-0 w-72 max-w-[85vw] md:w-64 bg-void border-r border-void-border z-40 transform transition-[transform,visibility] duration-300 pt-12 md:translate-x-0 md:visible
+          ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full invisible'}
         `}>
-          <div className="p-8 h-full overflow-y-auto pb-32">
+          <div className="p-6 md:p-8 h-full overflow-y-auto overscroll-contain pb-28 md:pb-32">
             <h1 
               className="text-xl font-bold text-white tracking-tight mb-1 select-none"
               title="Fahmi Dinsefa"
@@ -199,18 +227,18 @@ function PortfolioLayout() {
             />
           </div>
           
-          <div className="absolute bottom-0 left-0 right-0 p-8 border-t border-void-border bg-void">
-            <div className="flex gap-6 text-zinc-600">
-               <a href="https://github.com/poricf" target="_blank" rel="noreferrer" className="hover:text-white transition-colors"><Github size={18} /></a>
-               <a href="https://linkedin.com/in/porcif" target="_blank" rel="noreferrer" className="hover:text-blue-400 transition-colors"><Linkedin size={18} /></a>
-               <a href="https://x.com/fahmi_khandro" target="_blank" rel="noreferrer" className="hover:text-white transition-colors"><Twitter size={18} /></a>
-               <a href="https://t.me/fahmi_dinsefa" target="_blank" rel="noreferrer" className="hover:text-blue-400 transition-colors"><Send size={18} /></a>
+          <div className="absolute bottom-0 left-0 right-0 px-6 py-3 md:p-8 border-t border-void-border bg-void">
+            <div className="flex gap-2 md:gap-6 text-zinc-500 md:text-zinc-600">
+               <a href="https://github.com/poricf" target="_blank" rel="noreferrer" aria-label="GitHub" className="p-3 md:p-0 first:-ml-3 md:first:ml-0 hover:text-white transition-colors"><Github size={18} /></a>
+               <a href="https://linkedin.com/in/porcif" target="_blank" rel="noreferrer" aria-label="LinkedIn" className="p-3 md:p-0 first:-ml-3 md:first:ml-0 hover:text-blue-400 transition-colors"><Linkedin size={18} /></a>
+               <a href="https://x.com/fahmi_khandro" target="_blank" rel="noreferrer" aria-label="X" className="p-3 md:p-0 first:-ml-3 md:first:ml-0 hover:text-white transition-colors"><Twitter size={18} /></a>
+               <a href="https://t.me/fahmi_dinsefa" target="_blank" rel="noreferrer" aria-label="Telegram" className="p-3 md:p-0 first:-ml-3 md:first:ml-0 hover:text-blue-400 transition-colors"><Send size={18} /></a>
             </div>
           </div>
         </aside>
 
         {/* Main Content Area */}
-        <main className="flex-1 md:ml-64 relative w-full">
+        <main className="flex-1 min-w-0 md:ml-64 relative w-full">
           <HomePage />
         </main>
       </div>

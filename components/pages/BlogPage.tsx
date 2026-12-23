@@ -14,8 +14,8 @@ export const BlogPage: React.FC = () => {
 
   return (
     <PageShell>
-      <div className="max-w-4xl mx-auto px-6 py-12 md:py-20">
-        <div className="mb-12 flex items-center gap-4 opacity-50">
+      <div className="max-w-4xl mx-auto px-5 md:px-6 py-10 md:py-20">
+        <div className="mb-8 md:mb-12 flex items-center gap-4 opacity-50">
           <div className="h-px bg-zinc-800 w-16"></div>
           <span className="font-mono text-xs uppercase tracking-widest text-zinc-400">Technical Blog</span>
         </div>

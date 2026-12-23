@@ -19,6 +19,11 @@ html, body {
   background-color: #09090b; /* Ensure base color matches bg-void */
 }
 
+html {
+  -webkit-text-size-adjust: 100%; /* iOS: don't inflate text in landscape */
+  text-size-adjust: 100%;
+}
+
 body {
   font-family: 'Manrope', sans-serif;
   color: #e4e4e7;

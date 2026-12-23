@@ -4,7 +4,7 @@ import { ExternalLink, Trophy, BarChart3 } from 'lucide-react';
 export const AlgorithmsSection: React.FC = () => {
   return (
     <div className="max-w-4xl animate-in fade-in duration-500">
-      <div className="mb-12 border-b border-zinc-800 pb-4">
+      <div className="mb-8 md:mb-12 border-b border-zinc-800 pb-4">
         <h2 className="text-2xl font-light text-white">Competitive Programming</h2>
       </div>
 
@@ -59,7 +59,7 @@ export const AlgorithmsSection: React.FC = () => {
         {/* Highlights */}
         <div className="space-y-4">
           <h3 className="text-xs font-mono uppercase tracking-widest text-zinc-500 mb-2">Contest Highlights</h3>
-          <div className="bg-void-surface border border-void-border p-6 rounded-sm h-[202px] flex flex-col justify-center">
+          <div className="bg-void-surface border border-void-border p-5 md:p-6 rounded-sm md:h-[202px] flex flex-col justify-center">
             <ul className="space-y-4 text-zinc-300">
               <li className="flex items-center gap-3">
                 <span className="w-1.5 h-1.5 rounded-full bg-signal shrink-0"></span>

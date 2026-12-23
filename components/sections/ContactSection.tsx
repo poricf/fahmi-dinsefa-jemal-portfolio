@@ -25,7 +25,7 @@ export const ContactSection: React.FC = () => {
 
   return (
     <div className="max-w-xl">
-      <div className="mb-12 border-b border-zinc-800 pb-4">
+      <div className="mb-8 md:mb-12 border-b border-zinc-800 pb-4">
         <h2 className="text-2xl font-light text-white">Contact</h2>
       </div>
       

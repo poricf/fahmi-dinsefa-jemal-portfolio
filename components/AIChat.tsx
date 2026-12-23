@@ -76,7 +76,8 @@ export const AIChat: React.FC = () => {
       {/* Trigger Button */}
       <button 
         onClick={() => setIsOpen(prev => !prev)}
-        className={`fixed bottom-6 right-6 z-50 p-4 rounded-full shadow-lg transition-all duration-300 group
+        aria-label={isOpen ? 'Close assistant' : 'Open assistant'}
+        className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 z-20 md:z-50 p-3 md:p-4 rounded-full shadow-lg transition-all duration-300 group
           ${isOpen 
             ? 'bg-zinc-800 text-zinc-400 rotate-90' 
             : 'bg-void-surface border border-signal/20 text-signal hover:border-signal hover:shadow-signal/20'
@@ -87,7 +88,7 @@ export const AIChat: React.FC = () => {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 w-[90vw] md:w-[400px] h-[500px] bg-void border border-void-border shadow-2xl rounded-sm z-50 flex flex-col animate-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed bottom-20 inset-x-4 md:bottom-24 md:left-auto md:right-6 md:w-[400px] h-[min(500px,calc(100dvh-9rem))] bg-void border border-void-border shadow-2xl rounded-sm z-50 flex flex-col animate-in slide-in-from-bottom-4 duration-300">
           
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-void-border bg-void-surface/50">
@@ -95,7 +96,7 @@ export const AIChat: React.FC = () => {
                <div className="w-2 h-2 bg-signal/80 rounded-full animate-pulse"></div>
                <span className="font-mono text-sm text-zinc-400">Assistant (AI)</span>
              </div>
-             <button onClick={() => setIsOpen(false)} className="text-zinc-500 hover:text-white transition-colors">
+             <button onClick={() => setIsOpen(false)} aria-label="Minimize assistant" className="p-3 -m-3 text-zinc-500 hover:text-white transition-colors">
                <Minimize2 size={16} />
              </button>
           </div>
@@ -134,12 +135,12 @@ export const AIChat: React.FC = () => {
                  onChange={(e) => setInput(e.target.value)}
                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                  placeholder="Ask me something..."
-                 className="flex-1 bg-void border border-void-border p-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
+                 className="flex-1 min-w-0 bg-void border border-void-border p-2 text-base md:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
                />
                <button 
                  onClick={handleSend}
                  disabled={isLoading || !input.trim()}
-                 className="p-2 bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 disabled:opacity-50 transition-colors border border-zinc-700 rounded-sm"
+                 aria-label="Send" className="p-3 md:p-2 bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 disabled:opacity-50 transition-colors border border-zinc-700 rounded-sm"
                >
                  <Send size={18} />
                </button>

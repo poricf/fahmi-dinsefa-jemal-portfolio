@@ -49,7 +49,7 @@ export const AMAPage: React.FC = () => {
 
   return (
     <PageShell>
-    <div className="max-w-xl mx-auto px-6 py-24 md:py-32 min-h-[calc(100vh-8rem)] flex flex-col justify-center">
+    <div className="max-w-xl mx-auto px-5 md:px-6 py-12 md:py-32 min-h-[calc(100vh-8rem)] flex flex-col justify-center">
       <div className="mb-10">
         <div className="mb-6 flex items-center gap-4 opacity-50">
           <div className="h-px bg-zinc-800 w-16"></div>
@@ -96,12 +96,12 @@ export const AMAPage: React.FC = () => {
               className="w-full bg-void-surface border border-void-border rounded-sm px-4 py-3 text-zinc-300 focus:outline-none focus:border-signal/50 focus:ring-1 focus:ring-signal/50 transition-all font-light resize-none"
               placeholder="What do you want to ask?"
             />
-            <div className="mt-2 flex items-center justify-between">
-              <span className="font-mono text-[10px] text-zinc-600">
+            <div className="mt-2 flex items-center justify-between gap-4">
+              <span className="font-mono text-xs md:text-[10px] md:leading-normal text-zinc-600">
                 {question.length}/{AMA_QUESTION_MAX_LENGTH}
               </span>
               {status === 'error' && (
-                <span className="font-mono text-[10px] text-red-400">{errorMessage}</span>
+                <span className="font-mono text-xs md:text-[10px] md:leading-normal text-right text-red-400">{errorMessage}</span>
               )}
             </div>
           </div>

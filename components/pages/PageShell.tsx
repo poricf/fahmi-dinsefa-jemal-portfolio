@@ -13,15 +13,16 @@ export const PageShell: React.FC<{ children: React.ReactNode }> = ({ children })
   const [location] = useLocation();
 
   // A new page starts at the top, not wherever the last one was scrolled to
-  useEffect(() => window.scrollTo(0, 0), [location]);
+  // (braces matter: newer browsers return a Promise from scrollTo, which React would call as a cleanup)
+  useEffect(() => { window.scrollTo(0, 0); }, [location]);
 
   return (
     <div className="min-h-screen flex flex-col">
       <header className="fixed top-0 inset-x-0 h-14 z-50 border-b border-void-border bg-void/80 backdrop-blur-sm">
-        <div className="max-w-5xl mx-auto h-full px-6 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto h-full px-5 md:px-6 flex items-center justify-between">
           <Link
             href="/"
-            className="group flex items-center gap-3 font-mono text-xs uppercase tracking-widest text-zinc-400 hover:text-signal transition-colors"
+            className="group flex items-center gap-3 py-3 font-mono text-xs uppercase tracking-widest text-zinc-400 hover:text-signal transition-colors"
           >
             <ArrowLeft size={14} className="group-hover:-translate-x-1 transition-transform" />
             <span className="hidden sm:inline">Back to portfolio</span>
@@ -35,7 +36,7 @@ export const PageShell: React.FC<{ children: React.ReactNode }> = ({ children })
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`px-3 py-1.5 font-mono text-xs uppercase tracking-widest rounded-sm border transition-colors ${
+                  className={`px-3 py-3 md:py-1.5 font-mono text-xs uppercase tracking-widest rounded-sm border transition-colors ${
                     active
                       ? 'border-signal/40 text-signal bg-signal/10'
                       : 'border-transparent text-zinc-500 hover:text-zinc-200'
@@ -54,7 +55,7 @@ export const PageShell: React.FC<{ children: React.ReactNode }> = ({ children })
       </main>
 
       <footer className="border-t border-void-border">
-        <div className="max-w-5xl mx-auto px-6 py-8 flex justify-between font-mono text-[10px] text-zinc-500">
+        <div className="max-w-5xl mx-auto px-5 md:px-6 pt-8 pb-24 md:pb-8 flex justify-between font-mono text-[10px] text-zinc-500">
           <p>© {new Date().getFullYear()} FAHMI DINSEFA</p>
           <Link href="/" className="hover:text-signal transition-colors">FAHMIDINSEFA.COM</Link>
         </div>

@@ -56,7 +56,7 @@ export const Navigation: React.FC<NavigationProps> = ({ activeSection, onSelect 
 
       {navItems.map((item) => {
         const isActive = !item.href && location === '/' && activeSection === item.id;
-        const className = 'group relative flex items-center space-x-4 py-2 z-10 w-full text-left focus:outline-none';
+        const className = 'group relative flex items-center space-x-4 py-2.5 md:py-2 z-10 w-full text-left focus:outline-none';
         return (
           <NavEntry key={item.id} href={item.href} onClick={() => handleSelect(item)} className={className}>
             <div className={`
