@@ -1,12 +1,14 @@
 ---
 title: Backend 101
-summary: For anyone who wants to learn backend. One small app, and the problems you will actually face while it grows.
+summary: For anyone who has been reading about backend here and there and is still confused. One small app, and the problems you will actually face while it grows.
 tags: Backend
 date: Aug 1, 2025
 order: 0
 ---
 
-I'm writing this blog for anyone who wants to learn backend. I have been learning since 2021 and I still am, and I was really struggling. There are a lot of resources out there, but you know, either they teach you only CRUD, or they are language specific, or they only have certain concepts, and some of them won't teach you what you will actually face.
+I'm writing this blog for anyone who has been reading about backend here and there and is still confused. Even if you are already a backend engineer but really lost yourself, haha, this is for you too. If you are just starting, you can still follow, but don't worry if some words are new.
+
+I have been learning since 2021 and I still am, and I was really struggling. There are a lot of resources out there, but you know, either they teach you only CRUD, or they are language specific, or they only have certain concepts, and some of them won't teach you what you will actually face.
 
 I took a real-time backend systems course from EPIC Institute of Technology, and it plays a big role in this blog. My classes at Adama Science and Technology University are in here too: Networking, Distributed Systems, and Special Topics in CSE. You will see Networking when two computers have to talk, and Distributed Systems when one server is not enough anymore. I also learned a lot from the Backend from First Principles series by Sriniously on YouTube. I have also read books and open source code, and some of this is from experience. And now AI is also coming. I believe the language is not going to matter that much, but transferable skills are important.
 
