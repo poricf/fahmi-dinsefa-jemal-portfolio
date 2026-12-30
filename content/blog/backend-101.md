@@ -6,7 +6,7 @@ date: Aug 1, 2025
 order: 0
 ---
 
-I'm writing this blog for anyone who wants to learn backend. Over the years of my learning, 2021 to 2023, I was really struggling. There are a lot of resources out there, but you know, either they teach you only CRUD, or they are language specific, or they only have certain concepts, and some of them won't teach you what you will actually face.
+I'm writing this blog for anyone who wants to learn backend. I have been learning since 2021 and I still am, and I was really struggling. There are a lot of resources out there, but you know, either they teach you only CRUD, or they are language specific, or they only have certain concepts, and some of them won't teach you what you will actually face.
 
 I took a real-time backend systems course from EPIC Institute of Technology, and it plays a big role in this blog. My classes at Adama Science and Technology University are in here too: Networking, Distributed Systems, and Special Topics in CSE. You will see Networking when two computers have to talk, and Distributed Systems when one server is not enough anymore. I also learned a lot from the Backend from First Principles series by Sriniously on YouTube. I have also read books and open source code, and some of this is from experience. And now AI is also coming. I believe the language is not going to matter that much, but transferable skills are important.
 
