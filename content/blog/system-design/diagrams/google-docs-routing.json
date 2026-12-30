@@ -1,0 +1,21 @@
+{
+  "nodes": [
+    { "id": "a", "label": "Editor A\ndoc 42", "kind": "client", "x": 30, "y": 50 },
+    { "id": "b", "label": "Editor B\ndoc 42", "kind": "client", "x": 30, "y": 170 },
+    { "id": "c", "label": "Editor C\ndoc 7", "kind": "client", "x": 30, "y": 290 },
+    { "id": "router", "label": "WebSocket Router\nhash(doc_id)", "kind": "gateway", "x": 270, "y": 170 },
+    { "id": "zk", "label": "Ring Config\nZooKeeper / etcd", "kind": "service", "x": 270, "y": 340 },
+    { "id": "s1", "label": "Collab Server 1\nowns doc 42", "kind": "service", "x": 560, "y": 30 },
+    { "id": "s2", "label": "Collab Server 2\nowns doc 7", "kind": "service", "x": 560, "y": 170 },
+    { "id": "s3", "label": "Collab Server 3", "kind": "service", "x": 560, "y": 310 }
+  ],
+  "edges": [
+    { "from": "a", "to": "router" },
+    { "from": "b", "to": "router" },
+    { "from": "c", "to": "router" },
+    { "from": "router", "to": "s1", "label": "doc 42" },
+    { "from": "router", "to": "s2", "label": "doc 7" },
+    { "from": "zk", "to": "router", "label": "ring", "dashed": true },
+    { "from": "s3", "to": "zk", "label": "heartbeat", "dashed": true }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "nodes": [
+    { "id": "client", "label": "API Clients\napps, scripts, partners", "kind": "client", "x": 20, "y": 160 },
+    { "id": "gw", "label": "API Gateway\nrate limiter middleware", "kind": "gateway", "x": 400, "y": 160 },
+    { "id": "svc", "label": "Backend Services\nnever see rejected calls", "kind": "service", "x": 760, "y": 160, "w": 210 },
+    { "id": "redis", "label": "Redis\ncounter per key", "kind": "cache", "x": 426, "y": 340 }
+  ],
+  "edges": [
+    { "from": "client", "to": "gw", "label": "request" },
+    { "from": "gw", "to": "client", "label": "429 Too Many Requests\n+ Retry-After", "dashed": true, "via": [[503, 90], [120, 90]] },
+    { "from": "gw", "to": "svc", "label": "allowed" },
+    { "from": "gw", "to": "redis", "label": "remaining = 0", "both": true }
+  ],
+  "notes": [
+    { "text": "headers on every response:", "x": 660, "y": 340 },
+    { "text": "X-RateLimit-Limit: 100", "x": 660, "y": 360 },
+    { "text": "X-RateLimit-Remaining: 0", "x": 660, "y": 380 },
+    { "text": "X-RateLimit-Reset: 1796371260", "x": 660, "y": 400 }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "nodes": [
+    { "id": "kafka", "label": "Kafka\nview-events", "kind": "queue", "x": 20, "y": 190, "h": 68 },
+    { "id": "flink", "label": "Minute Aggregator\n1-min tumbling", "kind": "worker", "x": 230, "y": 190, "h": 68 },
+    { "id": "min", "label": "Minute Buckets\nkept 60 min", "kind": "cache", "x": 480, "y": 40, "h": 68 },
+    { "id": "hour", "label": "Hour Buckets\nkept 48 h", "kind": "cache", "x": 480, "y": 190, "h": 68 },
+    { "id": "day", "label": "Day Buckets\nkept 31 days", "kind": "db", "x": 480, "y": 340, "h": 76 },
+    { "id": "builder", "label": "Top-K Builder\nmerge + heap", "kind": "worker", "x": 770, "y": 190, "h": 68 },
+    { "id": "redis", "label": "Top-K Cache\nhour/day/month", "kind": "cache", "x": 770, "y": 350, "h": 68 }
+  ],
+  "edges": [
+    { "from": "kafka", "to": "flink" },
+    { "from": "flink", "to": "min", "label": "counts per minute" },
+    { "from": "min", "to": "hour", "label": "roll up", "dashed": true },
+    { "from": "hour", "to": "day", "label": "roll up", "dashed": true },
+    { "from": "min", "to": "builder" },
+    { "from": "hour", "to": "builder" },
+    { "from": "day", "to": "builder" },
+    { "from": "builder", "to": "redis", "label": "publish" }
+  ],
+  "notes": [
+    { "text": "last hour = sum of 60 minute buckets", "x": 20, "y": 360 },
+    { "text": "last month = sum of 30 day buckets", "x": 20, "y": 380 }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    { "id": "client", "label": "Client\nweb / mobile", "kind": "client", "x": 30, "y": 150 },
+    { "id": "gw", "label": "API Gateway\nauth, routing", "kind": "gateway", "x": 250, "y": 150 },
+    { "id": "feed", "label": "Feed Service\nstateless", "kind": "service", "x": 470, "y": 150 },
+    { "id": "follows", "label": "Follows\nPK follower", "kind": "db", "x": 780, "y": 40, "w": 190, "h": 78 },
+    { "id": "posts", "label": "Posts\nPK author, SK created_at", "kind": "db", "x": 760, "y": 260, "w": 230, "h": 78 }
+  ],
+  "edges": [
+    { "from": "client", "to": "gw", "label": "GET /feed" },
+    { "from": "gw", "to": "feed" },
+    { "from": "feed", "to": "follows", "label": "1. who do I follow?", "via": [[535, 79]] },
+    { "from": "feed", "to": "posts", "label": "2. recent posts\nper followee", "via": [[535, 299]] }
+  ],
+  "notes": [
+    { "text": "fan-out on read: one query per followee on every page load", "x": 380, "y": 380 }
+  ]
+}

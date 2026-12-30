@@ -1,0 +1,20 @@
+{
+  "nodes": [
+    { "id": "reader", "label": "Reader\nweb / app", "kind": "client", "x": 20, "y": 60, "h": 68 },
+    { "id": "gw", "label": "API Gateway\nauth, routing", "kind": "gateway", "x": 290, "y": 60, "h": 68 },
+    { "id": "view", "label": "View Service\nstateless", "kind": "service", "x": 470, "y": 60, "h": 68 },
+    { "id": "kafka", "label": "Kafka\nview-events", "kind": "queue", "x": 680, "y": 60, "h": 68 },
+    { "id": "counter", "label": "Counter\nFlink", "kind": "worker", "x": 690, "y": 240, "h": 68 },
+    { "id": "db", "label": "View Counts\n(article, minute) -> n", "kind": "db", "x": 300, "y": 240, "h": 76 }
+  ],
+  "edges": [
+    { "from": "reader", "to": "gw", "label": "POST /views" },
+    { "from": "gw", "to": "view" },
+    { "from": "view", "to": "kafka", "label": "append" },
+    { "from": "kafka", "to": "counter", "label": "consume" },
+    { "from": "counter", "to": "db", "label": "upsert counts" }
+  ],
+  "notes": [
+    { "text": "fire-and-forget: the reader never waits on counting", "x": 20, "y": 190 }
+  ]
+}

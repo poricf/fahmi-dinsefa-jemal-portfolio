@@ -1,0 +1,120 @@
+{
+  "groups": [
+    {
+      "label": "PCI zone",
+      "x": 730,
+      "y": 20,
+      "w": 250,
+      "h": 380
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cust",
+      "label": "Customer Browser\nhosted card form",
+      "kind": "client",
+      "x": 20,
+      "y": 70
+    },
+    {
+      "id": "vault",
+      "label": "Card Vault\ntokenize, HSM",
+      "kind": "service",
+      "x": 770,
+      "y": 70
+    },
+    {
+      "id": "merchant",
+      "label": "Merchant Server",
+      "kind": "client",
+      "x": 20,
+      "y": 300
+    },
+    {
+      "id": "gw",
+      "label": "API Gateway",
+      "kind": "gateway",
+      "x": 300,
+      "y": 300
+    },
+    {
+      "id": "svc",
+      "label": "Payment Service\nstate machine",
+      "kind": "service",
+      "x": 520,
+      "y": 294
+    },
+    {
+      "id": "psp",
+      "label": "PSP Adapter\ndetokenize, send",
+      "kind": "service",
+      "x": 770,
+      "y": 294
+    },
+    {
+      "id": "db",
+      "label": "Payments DB\nPostgres",
+      "kind": "db",
+      "x": 528,
+      "y": 470
+    },
+    {
+      "id": "net",
+      "label": "Card Network\nacquirer, issuer",
+      "kind": "external",
+      "x": 770,
+      "y": 470
+    }
+  ],
+  "edges": [
+    {
+      "from": "cust",
+      "to": "vault",
+      "label": "card number in, token out",
+      "both": true
+    },
+    {
+      "from": "cust",
+      "to": "merchant",
+      "label": "pm_token",
+      "dashed": true
+    },
+    {
+      "from": "merchant",
+      "to": "gw",
+      "label": "confirm"
+    },
+    {
+      "from": "gw",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "psp",
+      "label": "auth"
+    },
+    {
+      "from": "psp",
+      "to": "vault",
+      "label": "detokenize",
+      "dashed": true
+    },
+    {
+      "from": "svc",
+      "to": "db",
+      "label": "status"
+    },
+    {
+      "from": "psp",
+      "to": "net",
+      "label": "ISO 8583"
+    }
+  ],
+  "notes": [
+    {
+      "text": "raw card data never touches merchant or Payment Service",
+      "x": 170,
+      "y": 215
+    }
+  ]
+}

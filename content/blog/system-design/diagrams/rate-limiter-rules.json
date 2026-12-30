@@ -1,0 +1,95 @@
+{
+  "groups": [
+    {
+      "label": "Gateway fleet",
+      "x": 80,
+      "y": 210,
+      "w": 620,
+      "h": 150
+    }
+  ],
+  "nodes": [
+    {
+      "id": "ops",
+      "label": "Operator\nadmin UI / CLI",
+      "kind": "client",
+      "x": 20,
+      "y": 50
+    },
+    {
+      "id": "rules",
+      "label": "Rules Service\nvalidates, versions",
+      "kind": "service",
+      "x": 300,
+      "y": 50
+    },
+    {
+      "id": "db",
+      "label": "Rules DB\nPostgres",
+      "kind": "db",
+      "x": 620,
+      "y": 50
+    },
+    {
+      "id": "gw1",
+      "label": "API Gateway 1\nrules in memory",
+      "kind": "gateway",
+      "x": 100,
+      "y": 265
+    },
+    {
+      "id": "gw2",
+      "label": "API Gateway 2\nrules in memory",
+      "kind": "gateway",
+      "x": 311,
+      "y": 265
+    },
+    {
+      "id": "gw3",
+      "label": "API Gateway N\nrules in memory",
+      "kind": "gateway",
+      "x": 522,
+      "y": 265
+    }
+  ],
+  "edges": [
+    {
+      "from": "ops",
+      "to": "rules",
+      "label": "PUT /rules"
+    },
+    {
+      "from": "rules",
+      "to": "db",
+      "label": "persist v42"
+    },
+    {
+      "from": "rules",
+      "to": "gw1",
+      "dashed": true,
+      "via": [
+        [
+          177,
+          170
+        ]
+      ]
+    },
+    {
+      "from": "rules",
+      "to": "gw2",
+      "label": "push on change\n+ poll every 30s",
+      "dashed": true
+    },
+    {
+      "from": "rules",
+      "to": "gw3",
+      "dashed": true,
+      "via": [
+        [
+          599,
+          170
+        ]
+      ]
+    }
+  ]
+}

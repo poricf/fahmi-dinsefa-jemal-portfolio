@@ -1,0 +1,193 @@
+{
+  "groups": [
+    {
+      "label": "PCI zone",
+      "x": 680,
+      "y": 20,
+      "w": 300,
+      "h": 340
+    }
+  ],
+  "nodes": [
+    {
+      "id": "cust",
+      "label": "Customer Browser",
+      "kind": "client",
+      "x": 20,
+      "y": 66
+    },
+    {
+      "id": "vault",
+      "label": "Card Vault\ntokenize, HSM",
+      "kind": "service",
+      "x": 740,
+      "y": 60
+    },
+    {
+      "id": "merchant",
+      "label": "Merchant Server",
+      "kind": "client",
+      "x": 20,
+      "y": 256
+    },
+    {
+      "id": "gw",
+      "label": "API Gateway\nauth, rate limit",
+      "kind": "gateway",
+      "x": 250,
+      "y": 250
+    },
+    {
+      "id": "svc",
+      "label": "Payment Service\nidempotency",
+      "kind": "service",
+      "x": 480,
+      "y": 250
+    },
+    {
+      "id": "psp",
+      "label": "PSP Adapter\ndetokenize, send",
+      "kind": "service",
+      "x": 740,
+      "y": 250
+    },
+    {
+      "id": "net",
+      "label": "Card Network\nprocessor, issuer",
+      "kind": "external",
+      "x": 740,
+      "y": 430
+    },
+    {
+      "id": "db",
+      "label": "Payments DB\nPostgres + outbox",
+      "kind": "db",
+      "x": 474,
+      "y": 430
+    },
+    {
+      "id": "rec",
+      "label": "Reconciler",
+      "kind": "worker",
+      "x": 750,
+      "y": 610
+    },
+    {
+      "id": "cdc",
+      "label": "CDC Relay",
+      "kind": "worker",
+      "x": 490,
+      "y": 610
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka\npayment_events",
+      "kind": "queue",
+      "x": 230,
+      "y": 604
+    },
+    {
+      "id": "disp",
+      "label": "Webhook\nDispatcher",
+      "kind": "worker",
+      "x": 20,
+      "y": 604
+    },
+    {
+      "id": "lw",
+      "label": "Ledger Writer",
+      "kind": "worker",
+      "x": 248,
+      "y": 780
+    },
+    {
+      "id": "ledger",
+      "label": "Ledger DB\ndouble-entry",
+      "kind": "db",
+      "x": 490,
+      "y": 774
+    }
+  ],
+  "edges": [
+    {
+      "from": "cust",
+      "to": "vault",
+      "label": "card -> token",
+      "both": true
+    },
+    {
+      "from": "merchant",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "svc"
+    },
+    {
+      "from": "svc",
+      "to": "psp",
+      "label": "auth"
+    },
+    {
+      "from": "psp",
+      "to": "vault",
+      "dashed": true,
+      "label": "detokenize"
+    },
+    {
+      "from": "psp",
+      "to": "net"
+    },
+    {
+      "from": "svc",
+      "to": "db",
+      "label": "state + outbox"
+    },
+    {
+      "from": "db",
+      "to": "cdc",
+      "label": "WAL"
+    },
+    {
+      "from": "cdc",
+      "to": "kafka"
+    },
+    {
+      "from": "kafka",
+      "to": "disp"
+    },
+    {
+      "from": "disp",
+      "to": "merchant",
+      "label": "webhooks"
+    },
+    {
+      "from": "kafka",
+      "to": "lw"
+    },
+    {
+      "from": "lw",
+      "to": "ledger"
+    },
+    {
+      "from": "rec",
+      "to": "net",
+      "label": "lookup"
+    },
+    {
+      "from": "rec",
+      "to": "db",
+      "label": "resolve",
+      "via": [
+        [
+          700,
+          638
+        ],
+        [
+          700,
+          464
+        ]
+      ]
+    }
+  ]
+}

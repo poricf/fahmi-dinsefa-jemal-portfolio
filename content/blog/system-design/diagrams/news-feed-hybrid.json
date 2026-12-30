@@ -1,0 +1,103 @@
+{
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Client",
+      "kind": "client",
+      "x": 30,
+      "y": 286
+    },
+    {
+      "id": "feed",
+      "label": "Feed Service\nmerge by time",
+      "kind": "service",
+      "x": 260,
+      "y": 280
+    },
+    {
+      "id": "fan",
+      "label": "Fan-out Workers\nskip authors > 100k",
+      "kind": "worker",
+      "x": 580,
+      "y": 30,
+      "w": 230
+    },
+    {
+      "id": "cache",
+      "label": "Feed Cache\npushed post ids",
+      "kind": "cache",
+      "x": 580,
+      "y": 150,
+      "w": 230
+    },
+    {
+      "id": "celebs",
+      "label": "Followed celebrities\nsmall set per user",
+      "kind": "cache",
+      "x": 580,
+      "y": 280,
+      "w": 230
+    },
+    {
+      "id": "hot",
+      "label": "Celebrity Posts Cache\nrecent posts, replicated",
+      "kind": "cache",
+      "x": 580,
+      "y": 410,
+      "w": 230
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "feed",
+      "label": "GET /feed"
+    },
+    {
+      "from": "fan",
+      "to": "cache",
+      "label": "normal authors only"
+    },
+    {
+      "from": "feed",
+      "to": "cache",
+      "label": "push part",
+      "via": [
+        [
+          480,
+          314
+        ],
+        [
+          480,
+          184
+        ]
+      ]
+    },
+    {
+      "from": "feed",
+      "to": "celebs"
+    },
+    {
+      "from": "feed",
+      "to": "hot",
+      "label": "pull part",
+      "via": [
+        [
+          480,
+          314
+        ],
+        [
+          480,
+          444
+        ]
+      ]
+    }
+  ],
+  "notes": [
+    {
+      "text": "push for most authors, pull for the few with huge followings",
+      "x": 30,
+      "y": 530
+    }
+  ]
+}

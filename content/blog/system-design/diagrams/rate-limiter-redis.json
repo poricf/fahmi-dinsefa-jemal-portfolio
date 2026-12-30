@@ -1,0 +1,22 @@
+{
+  "nodes": [
+    { "id": "gw", "label": "API Gateway\ncluster-aware client", "kind": "gateway", "x": 20, "y": 170 },
+    { "id": "s1", "label": "Redis primary A\nslots 0-5460", "kind": "cache", "x": 400, "y": 40, "w": 175 },
+    { "id": "s2", "label": "Redis primary B\nslots 5461-10922", "kind": "cache", "x": 400, "y": 170, "w": 175 },
+    { "id": "s3", "label": "Redis primary C\nslots 10923-16383", "kind": "cache", "x": 400, "y": 300, "w": 175 },
+    { "id": "r1", "label": "Replica A", "kind": "cache", "x": 720, "y": 46 },
+    { "id": "r2", "label": "Replica B", "kind": "cache", "x": 720, "y": 176 },
+    { "id": "r3", "label": "Replica C", "kind": "cache", "x": 720, "y": 306 }
+  ],
+  "edges": [
+    { "from": "gw", "to": "s1" },
+    { "from": "gw", "to": "s2", "label": "CRC16(key)\nmod 16384" },
+    { "from": "gw", "to": "s3" },
+    { "from": "s1", "to": "r1", "label": "async repl", "dashed": true },
+    { "from": "s2", "to": "r2", "label": "async repl", "dashed": true },
+    { "from": "s3", "to": "r3", "label": "async repl", "dashed": true }
+  ],
+  "notes": [
+    { "text": "one client's counter lives on exactly one primary", "x": 20, "y": 420 }
+  ]
+}

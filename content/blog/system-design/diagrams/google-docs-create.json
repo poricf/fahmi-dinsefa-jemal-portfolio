@@ -1,0 +1,16 @@
+{
+  "nodes": [
+    { "id": "client", "label": "Browser\nDocs editor", "kind": "client", "x": 30, "y": 60 },
+    { "id": "gw", "label": "API Gateway\nauth, routing", "kind": "gateway", "x": 270, "y": 60 },
+    { "id": "svc", "label": "Document Service\nstateless", "kind": "service", "x": 500, "y": 60 },
+    { "id": "db", "label": "Document Metadata\nPostgres", "kind": "db", "x": 770, "y": 60 }
+  ],
+  "edges": [
+    { "from": "client", "to": "gw", "label": "POST /docs" },
+    { "from": "gw", "to": "svc" },
+    { "from": "svc", "to": "db", "label": "INSERT doc\n+ owner ACL" }
+  ],
+  "notes": [
+    { "text": "create, list, share: plain CRUD, no real-time yet", "x": 270, "y": 175 }
+  ]
+}

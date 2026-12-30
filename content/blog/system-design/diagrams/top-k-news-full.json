@@ -1,0 +1,141 @@
+{
+  "groups": [
+    {
+      "label": "Batch: correctness",
+      "x": 580,
+      "y": 350,
+      "w": 420,
+      "h": 150
+    }
+  ],
+  "nodes": [
+    {
+      "id": "reader",
+      "label": "Reader",
+      "kind": "client",
+      "x": 20,
+      "y": 190,
+      "h": 68
+    },
+    {
+      "id": "gw",
+      "label": "API Gateway",
+      "kind": "gateway",
+      "x": 200,
+      "y": 190,
+      "h": 68
+    },
+    {
+      "id": "view",
+      "label": "View Service\npre-aggregates",
+      "kind": "service",
+      "x": 400,
+      "y": 50,
+      "h": 68
+    },
+    {
+      "id": "topk",
+      "label": "Top-K Service\n+ CDN, 30s TTL",
+      "kind": "service",
+      "x": 400,
+      "y": 190,
+      "h": 68
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka\nview-events",
+      "kind": "queue",
+      "x": 610,
+      "y": 50,
+      "h": 68
+    },
+    {
+      "id": "flink",
+      "label": "Stream Counter\nFlink",
+      "kind": "worker",
+      "x": 840,
+      "y": 50,
+      "h": 68
+    },
+    {
+      "id": "redis",
+      "label": "Top-K Cache\nRedis",
+      "kind": "cache",
+      "x": 840,
+      "y": 190,
+      "h": 68
+    },
+    {
+      "id": "s3",
+      "label": "Raw Events\nS3, Parquet",
+      "kind": "blob",
+      "x": 610,
+      "y": 405,
+      "h": 76
+    },
+    {
+      "id": "spark",
+      "label": "Batch Job\nSpark, hourly",
+      "kind": "worker",
+      "x": 840,
+      "y": 410,
+      "h": 68
+    }
+  ],
+  "edges": [
+    {
+      "from": "reader",
+      "to": "gw"
+    },
+    {
+      "from": "gw",
+      "to": "view"
+    },
+    {
+      "from": "gw",
+      "to": "topk"
+    },
+    {
+      "from": "view",
+      "to": "kafka"
+    },
+    {
+      "from": "kafka",
+      "to": "flink"
+    },
+    {
+      "from": "flink",
+      "to": "redis",
+      "label": "fast, approx"
+    },
+    {
+      "from": "topk",
+      "to": "redis"
+    },
+    {
+      "from": "kafka",
+      "to": "s3",
+      "label": "archive",
+      "via": [
+        [
+          685,
+          240
+        ],
+        [
+          700,
+          385
+        ]
+      ]
+    },
+    {
+      "from": "s3",
+      "to": "spark"
+    },
+    {
+      "from": "spark",
+      "to": "redis",
+      "label": "exact, overwrite",
+      "dashed": true
+    }
+  ]
+}

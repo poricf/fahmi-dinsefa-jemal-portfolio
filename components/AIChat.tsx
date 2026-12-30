@@ -1,7 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Sparkles, Loader2, Minimize2, AlertTriangle } from 'lucide-react';
-import { GoogleGenAI } from '@google/genai';
-import { getPortfolioContext } from '../data';
 
 interface Message {
   role: 'user' | 'model';
@@ -37,42 +35,30 @@ export const AIChat: React.FC = () => {
 
     const userMessage = input.trim();
     setInput('');
-    setMessages(prev => [...prev, { role: 'user', text: userMessage }]);
+    const nextMessages: Message[] = [...messages, { role: 'user', text: userMessage }];
+    setMessages(nextMessages);
     setIsLoading(true);
 
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || import.meta.env.VITE_GEMINI_API_KEY });
-      
-      const portfolioContext = getPortfolioContext();
-
-      const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: [
-            ...messages.map(m => ({ 
-                role: m.role, 
-                parts: [{ text: m.text }] 
-            })),
-            { role: 'user', parts: [{ text: userMessage }]}
-        ],
-        config: {
-          systemInstruction: `You are the AI assistant for Fahmi Dinsefa Jemal's portfolio website.
-          
-          PORTFOLIO DATA:
-          ${portfolioContext}
-
-          CORE RULES:
-          1. Answer questions based on the PORTFOLIO DATA provided.
-          2. Be helpful, professional, yet a bit witty (aligning with Fahmi's style).
-          3. If someone asks for contact info, provide his email (fahmidinsefa@gmail.com) and LinkedIn link.
-          4. Keep answers concise and strictly relevant to his professional expertise (Systems, Backend, CP, etc.).
-          5. Do not repeat facts excessively. Make responses engaging. 
-          6. If a question goes beyond the provided data, specify that you only have information on his professional portfolio.`,
-        }
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: nextMessages }),
       });
 
-      const text = response.text;
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        // 429 (busy) carries a message worth showing; anything else is a generic failure
+        if (response.status === 429 && data.error) {
+          setMessages(prev => [...prev, { role: 'model', text: data.error }]);
+          return;
+        }
+        throw new Error(`Chat API responded with ${response.status}`);
+      }
+
+      const text: string | undefined = data.text;
       if (text) {
-          setMessages(prev => [...prev, { role: 'model', text: text }]);
+          setMessages(prev => [...prev, { role: 'model', text }]);
       } else {
           setMessages(prev => [...prev, { role: 'model', text: "Hmm, I didn't get that. Could you rephrase?" }]);
       }
@@ -90,7 +76,8 @@ export const AIChat: React.FC = () => {
       {/* Trigger Button */}
       <button 
         onClick={() => setIsOpen(prev => !prev)}
-        className={`fixed bottom-6 right-6 z-50 p-4 rounded-full shadow-lg transition-all duration-300 group
+        aria-label={isOpen ? 'Close assistant' : 'Open assistant'}
+        className={`fixed bottom-4 right-4 md:bottom-6 md:right-6 z-20 md:z-50 p-3 md:p-4 rounded-full shadow-lg transition-all duration-300 group
           ${isOpen 
             ? 'bg-zinc-800 text-zinc-400 rotate-90' 
             : 'bg-void-surface border border-signal/20 text-signal hover:border-signal hover:shadow-signal/20'
@@ -101,7 +88,7 @@ export const AIChat: React.FC = () => {
 
       {/* Chat Window */}
       {isOpen && (
-        <div className="fixed bottom-24 right-6 w-[90vw] md:w-[400px] h-[500px] bg-void border border-void-border shadow-2xl rounded-sm z-50 flex flex-col animate-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed bottom-20 inset-x-4 md:bottom-24 md:left-auto md:right-6 md:w-[400px] h-[min(500px,calc(100dvh-9rem))] bg-void border border-void-border shadow-2xl rounded-sm z-50 flex flex-col animate-in slide-in-from-bottom-4 duration-300">
           
           {/* Header */}
           <div className="flex items-center justify-between p-4 border-b border-void-border bg-void-surface/50">
@@ -109,7 +96,7 @@ export const AIChat: React.FC = () => {
                <div className="w-2 h-2 bg-signal/80 rounded-full animate-pulse"></div>
                <span className="font-mono text-sm text-zinc-400">Assistant (AI)</span>
              </div>
-             <button onClick={() => setIsOpen(false)} className="text-zinc-500 hover:text-white transition-colors">
+             <button onClick={() => setIsOpen(false)} aria-label="Minimize assistant" className="p-3 -m-3 text-zinc-500 hover:text-white transition-colors">
                <Minimize2 size={16} />
              </button>
           </div>
@@ -148,12 +135,12 @@ export const AIChat: React.FC = () => {
                  onChange={(e) => setInput(e.target.value)}
                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                  placeholder="Ask me something..."
-                 className="flex-1 bg-void border border-void-border p-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
+                 className="flex-1 min-w-0 bg-void border border-void-border p-2 text-base md:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition-colors"
                />
                <button 
                  onClick={handleSend}
                  disabled={isLoading || !input.trim()}
-                 className="p-2 bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 disabled:opacity-50 transition-colors border border-zinc-700 rounded-sm"
+                 aria-label="Send" className="p-3 md:p-2 bg-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-700 disabled:opacity-50 transition-colors border border-zinc-700 rounded-sm"
                >
                  <Send size={18} />
                </button>

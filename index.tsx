@@ -1,6 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import './index.css';
+
+// Old blog./ama. subdomain links are redirected by the inline script in index.html.
+const isLegacyHost = /^(blog|ama)\./.test(window.location.hostname);
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {
@@ -8,7 +12,7 @@ if (!rootElement) {
 }
 
 const root = ReactDOM.createRoot(rootElement);
-root.render(
+if (!isLegacyHost) root.render(
   <React.StrictMode>
     <App />
   </React.StrictMode>

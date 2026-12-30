@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    { "id": "a", "label": "Editor A\nbrowser", "kind": "client", "x": 30, "y": 40 },
+    { "id": "b", "label": "Editor B\nbrowser", "kind": "client", "x": 30, "y": 240 },
+    { "id": "svc", "label": "Document Service\nWebSocket + OT", "kind": "service", "x": 340, "y": 140 },
+    { "id": "ops", "label": "Operations Log\nCassandra", "kind": "db", "x": 660, "y": 40 },
+    { "id": "meta", "label": "Document Metadata\nPostgres", "kind": "db", "x": 660, "y": 240 }
+  ],
+  "edges": [
+    { "from": "a", "to": "svc", "label": "op @ v12", "both": true },
+    { "from": "b", "to": "svc", "label": "transformed op", "both": true },
+    { "from": "svc", "to": "ops", "label": "append\n(doc, v13)" },
+    { "from": "svc", "to": "meta", "label": "ACL check", "dashed": true }
+  ],
+  "notes": [
+    { "text": "server orders ops, transforms, broadcasts", "x": 300, "y": 260 }
+  ]
+}

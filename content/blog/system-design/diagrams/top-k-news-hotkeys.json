@@ -1,0 +1,26 @@
+{
+  "groups": [
+    { "label": "Stage 1: partial counts", "x": 520, "y": 20, "w": 210, "h": 330 }
+  ],
+  "nodes": [
+    { "id": "v1", "label": "View Service\npre-aggregate 5s", "kind": "service", "x": 20, "y": 50, "h": 68 },
+    { "id": "v2", "label": "View Service\npre-aggregate 5s", "kind": "service", "x": 20, "y": 165, "h": 68 },
+    { "id": "v3", "label": "View Service\npre-aggregate 5s", "kind": "service", "x": 20, "y": 280, "h": 68 },
+    { "id": "kafka", "label": "Kafka\nkey = article_id", "kind": "queue", "x": 280, "y": 165, "h": 68 },
+    { "id": "c1", "label": "Counter task\nCMS + min-heap", "kind": "worker", "x": 545, "y": 80, "h": 68 },
+    { "id": "c2", "label": "Counter task\nCMS + min-heap", "kind": "worker", "x": 545, "y": 250, "h": 68 },
+    { "id": "merge", "label": "Top-K Merger\nmerge partial top-Ks", "kind": "worker", "x": 800, "y": 165, "h": 68 }
+  ],
+  "edges": [
+    { "from": "v1", "to": "kafka" },
+    { "from": "v2", "to": "kafka", "label": "(id, +n)" },
+    { "from": "v3", "to": "kafka" },
+    { "from": "kafka", "to": "c1" },
+    { "from": "kafka", "to": "c2" },
+    { "from": "c1", "to": "merge" },
+    { "from": "c2", "to": "merge" }
+  ],
+  "notes": [
+    { "text": "one viral story: 50k events/s become ~1 message per instance per 5s", "x": 20, "y": 390 }
+  ]
+}

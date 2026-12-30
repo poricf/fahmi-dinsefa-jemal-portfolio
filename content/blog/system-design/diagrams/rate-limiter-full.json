@@ -1,0 +1,110 @@
+{
+  "groups": [
+    {
+      "label": "Gateways",
+      "x": 360,
+      "y": 110,
+      "w": 250,
+      "h": 300
+    }
+  ],
+  "nodes": [
+    {
+      "id": "client",
+      "label": "API Clients",
+      "kind": "client",
+      "x": 20,
+      "y": 262
+    },
+    {
+      "id": "lb",
+      "label": "Load Balancer",
+      "kind": "gateway",
+      "x": 190,
+      "y": 262
+    },
+    {
+      "id": "rules",
+      "label": "Rules Service\n+ Postgres",
+      "kind": "service",
+      "x": 400,
+      "y": 22
+    },
+    {
+      "id": "gw1",
+      "label": "API Gateway\nlimiter + rule cache",
+      "kind": "gateway",
+      "x": 385,
+      "y": 160,
+      "w": 200
+    },
+    {
+      "id": "gw2",
+      "label": "API Gateway\nlimiter + rule cache",
+      "kind": "gateway",
+      "x": 385,
+      "y": 310,
+      "w": 200
+    },
+    {
+      "id": "svc",
+      "label": "Backend Services",
+      "kind": "service",
+      "x": 780,
+      "y": 166,
+      "w": 180
+    },
+    {
+      "id": "redis",
+      "label": "Redis Cluster\nsharded + replicated",
+      "kind": "cache",
+      "x": 780,
+      "y": 310,
+      "w": 180
+    }
+  ],
+  "edges": [
+    {
+      "from": "client",
+      "to": "lb"
+    },
+    {
+      "from": "lb",
+      "to": "gw1"
+    },
+    {
+      "from": "lb",
+      "to": "gw2"
+    },
+    {
+      "from": "rules",
+      "to": "gw1",
+      "dashed": true
+    },
+    {
+      "from": "gw1",
+      "to": "svc",
+      "label": "allowed"
+    },
+    {
+      "from": "gw2",
+      "to": "redis",
+      "label": "Lua: check+take"
+    },
+    {
+      "from": "gw1",
+      "to": "redis"
+    },
+    {
+      "from": "gw2",
+      "to": "svc"
+    }
+  ],
+  "notes": [
+    {
+      "text": "429s are returned straight from the gateway",
+      "x": 20,
+      "y": 450
+    }
+  ]
+}
