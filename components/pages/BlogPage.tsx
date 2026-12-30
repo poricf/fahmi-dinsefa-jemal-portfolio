@@ -7,7 +7,7 @@ export const BlogPage: React.FC = () => {
   useSeo({
     title: `Blog — ${SITE_NAME}`,
     description:
-      "Fahmi Dinsefa's blog: notes from learning Rust, and thoughts on Discord's switch from Go to Rust.",
+      "Fahmi Dinsefa's blog: Backend 101, notes from learning Rust, and thoughts on Discord's switch from Go to Rust.",
     path: '/blog',
     jsonLd: { '@context': 'https://schema.org', '@type': 'Blog', name: `${SITE_NAME} — Blog`, url: `${SITE_URL}/blog` },
   });

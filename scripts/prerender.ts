@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { blogPosts } from '../data';
-import { assembleBlog, buildRustSeries, buildSystemDesignSeries, SERIES_FILE } from '../blogSeries';
+import { assembleBlog, BACKEND_FILE, buildBackendSeries, buildRustSeries, buildSystemDesignSeries, SERIES_FILE } from '../blogSeries';
 import { SITE_URL, SITE_NAME } from '../seo';
 
 const root = path.resolve(import.meta.dirname, '..');
@@ -23,6 +23,12 @@ const seriesFiles = Object.fromEntries(
     .filter((f) => SERIES_FILE.test(f))
     .map((f) => [f, fs.readFileSync(path.join(contentDir, f), 'utf8')])
 );
+const backendFiles = Object.fromEntries(
+  fs
+    .readdirSync(contentDir)
+    .filter((f) => BACKEND_FILE.test(f))
+    .map((f) => [f, fs.readFileSync(path.join(contentDir, f), 'utf8')])
+);
 const discordBody = fs.readFileSync(path.join(contentDir, 'discord-migration-thoughts.md'), 'utf8');
 const sdDir = path.join(contentDir, 'system-design');
 const sdFiles = Object.fromEntries(
@@ -30,7 +36,7 @@ const sdFiles = Object.fromEntries(
     .filter((f) => f.endsWith('.md'))
     .map((f) => [`system-design/${f}`, fs.readFileSync(path.join(sdDir, f), 'utf8')])
 );
-const posts = assembleBlog(blogPosts, [...buildRustSeries(seriesFiles), ...buildSystemDesignSeries(sdFiles)], discordBody);
+const posts = assembleBlog(blogPosts, [...buildRustSeries(seriesFiles), ...buildSystemDesignSeries(sdFiles), ...buildBackendSeries(backendFiles)], discordBody);
 
 const template = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 
@@ -81,7 +87,7 @@ const pages: Page[] = [
     urlPath: '/blog',
     title: `Blog — ${SITE_NAME}`,
     description:
-      "Fahmi Dinsefa's blog: notes from learning Rust, and thoughts on Discord's switch from Go to Rust.",
+      "Fahmi Dinsefa's blog: Backend 101, notes from learning Rust, and thoughts on Discord's switch from Go to Rust.",
     type: 'website',
     jsonLd: { '@context': 'https://schema.org', '@type': 'Blog', name: `${SITE_NAME} — Blog`, url: `${SITE_URL}/blog`, author },
     lastmod: isoDate(posts[0].date),

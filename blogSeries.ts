@@ -72,32 +72,47 @@ export const buildRustSeries = (files: Record<string, string>): BlogPost[] => {
 //   title, summary, tags, date (e.g. Nov 13, 2026), order (1, 2, ...)
 export const SYSTEM_DESIGN_FILE = /system-design\/([a-z0-9-]+)\.md$/;
 
-export const buildSystemDesignSeries = (files: Record<string, string>): BlogPost[] => {
+// Backend 101: content/blog/backend-101.md (the outline) and backend-101-<slug>.md
+// for each part, with the same front-matter as system design posts
+export const BACKEND_FILE = /(backend-101(?:-[a-z0-9-]+)?)\.md$/;
+
+const buildOrderedSeries = (
+  files: Record<string, string>,
+  pattern: RegExp,
+  idPrefix: string,
+  category: string
+): BlogPost[] => {
   const posts = Object.entries(files)
+    .filter(([path]) => pattern.test(path))
     .map(([path, raw]) => {
-      const slug = path.match(SYSTEM_DESIGN_FILE)?.[1];
+      const slug = path.match(pattern)?.[1];
       const { meta, body } = parseFrontMatter(raw);
       return {
         order: Number(meta.order) || 0,
-        id: `system-design-${slug}`,
+        id: `${idPrefix}${slug}`,
         title: meta.title || slug || '',
         summary: meta.summary || '',
-        tags: (meta.tags || 'System Design').split(',').map((t) => t.trim()).filter(Boolean),
+        tags: (meta.tags || category).split(',').map((t) => t.trim()).filter(Boolean),
         date: meta.date || '',
         readTime: readTimeFor(body),
         content: body,
       };
     })
-    .filter((p) => p.id !== 'system-design-undefined')
     .sort((a, b) => a.order - b.order);
   return posts.map(({ order, ...post }, i) => ({
     ...post,
-    category: 'System Design',
+    category,
     likes: 0,
     prevPost: posts[i - 1] ? { id: posts[i - 1].id, title: posts[i - 1].title } : undefined,
     nextPost: posts[i + 1] ? { id: posts[i + 1].id, title: posts[i + 1].title } : undefined,
   }));
 };
+
+export const buildSystemDesignSeries = (files: Record<string, string>) =>
+  buildOrderedSeries(files, SYSTEM_DESIGN_FILE, 'system-design-', 'System Design');
+
+export const buildBackendSeries = (files: Record<string, string>) =>
+  buildOrderedSeries(files, BACKEND_FILE, '', 'Backend');
 
 const parseBlogDate = (date: string) => Date.parse(date) || 0;
 

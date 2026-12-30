@@ -1,6 +1,6 @@
 import { blogPosts } from './data';
 import { BlogPost } from './types';
-import { assembleBlog, buildRustSeries, buildSystemDesignSeries } from './blogSeries';
+import { assembleBlog, buildBackendSeries, buildRustSeries, buildSystemDesignSeries } from './blogSeries';
 import discordBody from './content/blog/discord-migration-thoughts.md?raw';
 
 // Vite inlines every series part at build time; adding a part is just adding
@@ -17,10 +17,16 @@ const systemDesignFiles = import.meta.glob('./content/blog/system-design/*.md', 
   eager: true,
 }) as Record<string, string>;
 
+const backendFiles = import.meta.glob('./content/blog/backend-101*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>;
+
 /** Every blog post, newest first. */
 export const allPosts: BlogPost[] = assembleBlog(
   blogPosts,
-  [...buildRustSeries(files), ...buildSystemDesignSeries(systemDesignFiles)],
+  [...buildRustSeries(files), ...buildSystemDesignSeries(systemDesignFiles), ...buildBackendSeries(backendFiles)],
   discordBody
 );
 
