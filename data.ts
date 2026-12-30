@@ -202,8 +202,9 @@ export const projects: ProjectItem[] = [
     featured: true,
     description: "A command-line-first static site generator for portfolios and blogs. An interactive setup wizard writes the site's configuration, type-safe Askama templates compile it to static HTML, and an Axum server gives a live preview. The output deploys to any static host.",
     tech: ["Rust", "Axum", "Askama", "CLI"],
-    repo: "https://github.com/poricf/AxumPress",
-    writeup: "/blog/learning-rust-part-21"
+    repo: "https://github.com/poricf/AxumPress"
+    // When content/drafts/learning-rust-part-21.md is published, add:
+    // writeup: "/blog/learning-rust-part-21"
   },
   {
     title: "Tsere Musna",

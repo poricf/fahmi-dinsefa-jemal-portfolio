@@ -14,6 +14,17 @@ npm run dev
 Blog posts are bundled with the site: parts 0–2 live in `data.ts`, later parts are
 markdown files in `content/blog/` wired up in `rustSeries.ts`.
 
+Unpublished posts live in `content/drafts/` and are not part of the site. To publish one,
+move it back to the same place under `content/blog/`:
+
+```bash
+git mv content/drafts/learning-rust-part-4.md content/blog/
+# a system design post needs its diagrams too
+mkdir -p content/blog/system-design/diagrams
+git mv content/drafts/system-design/rate-limiter.md content/blog/system-design/
+git mv content/drafts/system-design/diagrams/rate-limiter-*.json content/blog/system-design/diagrams/
+```
+
 Ask Me Anything questions (`ama.ts`) are emailed via [FormSubmit](https://formsubmit.co);
 no backend or keys are needed.
 

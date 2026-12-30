@@ -81,7 +81,7 @@ const pages: Page[] = [
     urlPath: '/blog',
     title: `Blog — ${SITE_NAME}`,
     description:
-      "Fahmi Dinsefa's technical blog: a weekly Learning Rust series from first steps to building AxumPress, plus systems design case studies.",
+      "Fahmi Dinsefa's blog: notes from learning Rust, and thoughts on Discord's switch from Go to Rust.",
     type: 'website',
     jsonLd: { '@context': 'https://schema.org', '@type': 'Blog', name: `${SITE_NAME} — Blog`, url: `${SITE_URL}/blog`, author },
     lastmod: isoDate(posts[0].date),
